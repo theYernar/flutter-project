@@ -1,8 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:flutter_project/src/core/constant/config.dart';
-import 'package:flutter_project/src/core/utils/refined_logger.dart';
-import 'package:flutter_project/src/feature/app/initialization/model/dependencies_container.dart';
+import 'package:sartoria/src/core/constant/config.dart';
+import 'package:sartoria/src/core/utils/refined_logger.dart';
+import 'package:sartoria/src/feature/app/initialization/model/dependencies_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Builds the dependency graph once at app startup.
@@ -23,10 +23,7 @@ final class CompositionRoot {
     logger.info('Dependencies initialized');
 
     stopwatch.stop();
-    return CompositionResult(
-      dependencies: dependencies,
-      msSpent: stopwatch.elapsedMilliseconds,
-    );
+    return CompositionResult(dependencies: dependencies, msSpent: stopwatch.elapsedMilliseconds);
   }
 }
 
@@ -51,10 +48,7 @@ class DependenciesFactory extends AsyncFactory<DependenciesContainer> {
     );
     final packageInfo = await PackageInfo.fromPlatform();
 
-    return DependenciesContainer(
-      packageInfo: packageInfo,
-      sharedPreferences: sharedPreferences,
-    );
+    return DependenciesContainer(packageInfo: packageInfo, sharedPreferences: sharedPreferences);
   }
 }
 
@@ -65,6 +59,5 @@ final class CompositionResult {
   final int msSpent;
 
   @override
-  String toString() =>
-      'CompositionResult(dependencies: $dependencies, msSpent: $msSpent)';
+  String toString() => 'CompositionResult(dependencies: $dependencies, msSpent: $msSpent)';
 }

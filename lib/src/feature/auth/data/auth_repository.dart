@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter_project/src/feature/auth/data/auth_remote_ds.dart';
-import 'package:flutter_project/src/feature/auth/database/auth_dao.dart';
-import 'package:flutter_project/src/feature/auth/model/auth_response_dto.dart';
+import 'package:sartoria/src/feature/auth/data/auth_remote_ds.dart';
+import 'package:sartoria/src/feature/auth/database/auth_dao.dart';
+import 'package:sartoria/src/feature/auth/model/auth_response_dto.dart';
 
 abstract interface class IAuthRepository {
   bool get isAuthenticated;
@@ -22,9 +22,9 @@ final class AuthRepository implements IAuthRepository {
   AuthRepository({required this._authDao, required this._remoteDS});
 
   final IAuthDao _authDao;
+  // ignore: unused_field
   final IAuthRemoteDS _remoteDS;
-  final StreamController<void> _sessionExpiredController =
-      StreamController<void>.broadcast();
+  final StreamController<void> _sessionExpiredController = StreamController<void>.broadcast();
 
   @override
   bool get isAuthenticated => accessToken?.isNotEmpty ?? false;
@@ -35,15 +35,14 @@ final class AuthRepository implements IAuthRepository {
   @override
   Stream<void> get sessionExpired => _sessionExpiredController.stream;
 
+  // ignore: unused_element
   Future<AuthResponseDTO> _saveAccessTokenFromAuthResponse(
     AuthResponseDTO authResponse, {
     required String missingTokenMessage,
   }) async {
     final accessToken = authResponse.token?.accessToken;
     if (accessToken == null || accessToken.isEmpty) {
-      throw StateError(
-        '$missingTokenMessage response did not include access token',
-      );
+      throw StateError('$missingTokenMessage response did not include access token');
     }
 
     await _saveAccessToken(accessToken);

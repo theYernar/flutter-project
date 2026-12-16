@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
-import 'package:flutter_project/src/core/presentation/widgets/textfields/app_text_field.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/presentation/widgets/textfields/app_text_field.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 /// Filled phone-number input with `+7 (XXX) XXX-XX-XX` mask.
 ///
@@ -41,20 +41,14 @@ class AppPhoneField extends StatefulWidget {
       prefixIcon: prefixIcon,
       prefixIconConstraints: prefixIconConstraints,
       height: 56,
-      style: AppTextStyles.body16Regular.copyWith(
-        color: AppColors.white,
-        height: 20 / 16,
-      ),
+      style: AppTextStyles.body16Regular.copyWith(color: AppColors.white, height: 20 / 16),
       hintStyle: AppTextStyles.body16Regular.copyWith(
         color: AppColors.textSecondary,
         height: 20 / 16,
       ),
       fillColor: AppColors.grey10,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      focusedBorderSide: const BorderSide(
-        color: AppColors.mainColor,
-        width: 1.5,
-      ),
+      focusedBorderSide: const BorderSide(color: AppColors.mainColor, width: 1.5),
       showFocusedBorderWhenFilled: true,
       onChanged: onChanged,
     );

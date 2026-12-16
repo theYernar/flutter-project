@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 /// Generic "label on top → input below" container.
 ///
@@ -16,12 +16,7 @@ class AppLabeledField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.fs12w700.copyWith(
-            color: AppColors.textTertiary,
-          ),
-        ),
+        Text(label, style: AppTextStyles.fs12w700.copyWith(color: AppColors.textTertiary)),
         const SizedBox(height: AppGaps.sm),
         child,
       ],

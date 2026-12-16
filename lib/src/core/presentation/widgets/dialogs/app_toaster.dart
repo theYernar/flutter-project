@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 final class AppToaster {
   const AppToaster._();
@@ -19,12 +19,7 @@ final class AppToaster {
   ///
   /// Show toast message
   ///
-  static void _showToast(
-    BuildContext context,
-    String message,
-    IconData icon,
-    Color color,
-  ) {
+  static void _showToast(BuildContext context, String message, IconData icon, Color color) {
     if (_currentEntry != null && _currentEntry!.mounted) {
       _currentEntry!.remove();
       _currentEntry = null;
@@ -55,16 +50,11 @@ final class AppToaster {
                 },
                 child: Container(
                   padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
                     color: AppColors.disabledFill,
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black26, blurRadius: 8),
-                    ],
+                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -76,9 +66,7 @@ final class AppToaster {
                           message,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.body14Medium.copyWith(
-                            color: AppColors.bgPrimary,
-                          ),
+                          style: AppTextStyles.body14Medium.copyWith(color: AppColors.bgPrimary),
                         ),
                       ),
                     ],
@@ -125,17 +113,14 @@ class _AnimatedToastWidgetState extends State<_AnimatedToastWidget>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
 
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
 
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, -0.5), end: Offset.zero).animate(
-          CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn),
-        );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, -0.5),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn));
 
     _controller.forward();
 

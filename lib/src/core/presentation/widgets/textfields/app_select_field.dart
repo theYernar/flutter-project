@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 /// Read-only field that opens a picker (bottom sheet) on tap.
 ///
 /// Displays [value] in [AppTextStyles.inputText] or [placeholder] in a muted
 /// hint style, with a trailing chevron-down icon.
 class AppSelectField extends StatelessWidget {
-  const AppSelectField({
-    required this.value,
-    required this.onTap,
-    this.placeholder,
-    super.key,
-  });
+  const AppSelectField({required this.value, required this.onTap, this.placeholder, super.key});
 
   final String? value;
   final String? placeholder;
@@ -36,9 +31,7 @@ class AppSelectField extends StatelessWidget {
                   hasValue ? value! : (placeholder ?? ''),
                   style: hasValue
                       ? AppTextStyles.inputText
-                      : AppTextStyles.inputText.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      : AppTextStyles.inputText.copyWith(color: AppColors.textSecondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

@@ -87,23 +87,16 @@ final class WrongResponseTypeException extends RestClientException {
   @override
   List<Object?> get props => [message, statusCode, reset];
 
-  WrongResponseTypeException copyWith({
-    int? statusCode,
-    String? message,
-    bool? reset,
-  }) => WrongResponseTypeException(
-    message: message ?? this.message,
-    statusCode: statusCode ?? this.statusCode,
-    reset: reset ?? this.reset,
-  );
+  WrongResponseTypeException copyWith({int? statusCode, String? message, bool? reset}) =>
+      WrongResponseTypeException(
+        message: message ?? this.message,
+        statusCode: statusCode ?? this.statusCode,
+        reset: reset ?? this.reset,
+      );
 }
 
 final class ConnectionException extends RestClientExceptionWithCause {
-  const ConnectionException({
-    required super.message,
-    super.statusCode,
-    super.cause,
-  });
+  const ConnectionException({required super.message, super.statusCode, super.cause});
 
   @override
   String toString() =>
@@ -119,11 +112,7 @@ final class ConnectionException extends RestClientExceptionWithCause {
 }
 
 final class InternalServerException extends RestClientExceptionWithCause {
-  const InternalServerException({
-    required super.message,
-    super.statusCode,
-    super.cause,
-  });
+  const InternalServerException({required super.message, super.statusCode, super.cause});
 
   @override
   String toString() =>

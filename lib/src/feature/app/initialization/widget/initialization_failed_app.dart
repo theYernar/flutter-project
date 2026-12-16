@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 /// Shown when bootstrapping fails. Surfaces the error and offers a retry.
 class InitializationFailedApp extends StatefulWidget {
@@ -15,8 +15,7 @@ class InitializationFailedApp extends StatefulWidget {
   final Future<void> Function()? onRetryInitialization;
 
   @override
-  State<InitializationFailedApp> createState() =>
-      _InitializationFailedAppState();
+  State<InitializationFailedApp> createState() => _InitializationFailedAppState();
 }
 
 class _InitializationFailedAppState extends State<InitializationFailedApp> {
@@ -44,9 +43,7 @@ class _InitializationFailedAppState extends State<InitializationFailedApp> {
       valueListenable: _inProgress,
       builder: (context, inProgress, _) {
         if (inProgress) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         return Scaffold(
           body: Padding(
@@ -55,11 +52,7 @@ class _InitializationFailedAppState extends State<InitializationFailedApp> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 64,
-                    color: AppColors.red,
-                  ),
+                  const Icon(Icons.error_outline, size: 64, color: AppColors.red),
                   const SizedBox(height: 16),
                   const Text(
                     'Initialization failed',
@@ -73,10 +66,7 @@ class _InitializationFailedAppState extends State<InitializationFailedApp> {
                   ),
                   const SizedBox(height: 24),
                   if (widget.onRetryInitialization != null)
-                    ElevatedButton(
-                      onPressed: _retry,
-                      child: const Text('Retry'),
-                    ),
+                    ElevatedButton(onPressed: _retry, child: const Text('Retry')),
                 ],
               ),
             ),

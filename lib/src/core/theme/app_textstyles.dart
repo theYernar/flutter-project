@@ -3,10 +3,8 @@ part of 'resources.dart';
 mixin AppTextStyles {
   // ---------- Design-system tokens (synced with design tokens table) ----------
 
-  /// Page / step heading — H5 token (Inter Bold 24/28).
-  ///
-  /// Non-const because `GoogleFonts.inter` returns a runtime-resolved style.
-  static TextStyle get displayTitle => GoogleFonts.inter(
+  /// Page / step heading — H5 token (Bold 24/28).
+  static const TextStyle displayTitle = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w700,
     height: 28 / 24,
@@ -14,8 +12,8 @@ mixin AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  /// Figma Text Font/H4 token (Inter SemiBold 28/34).
-  static TextStyle get h4 => GoogleFonts.inter(
+  /// Figma Text Font/H4 token (SemiBold 28/34).
+  static const TextStyle h4 = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w600,
     height: 34 / 28,

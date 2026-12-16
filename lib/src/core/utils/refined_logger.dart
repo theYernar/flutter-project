@@ -5,8 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:stack_trace/stack_trace.dart';
 
 /// Logger global instance.
-RefinedLogger get logger =>
-    Zone.current[_loggerKey] as RefinedLogger? ?? _logger;
+RefinedLogger get logger => Zone.current[_loggerKey] as RefinedLogger? ?? _logger;
 
 void runWithLogger<T>(RefinedLogger logger, T Function() callback) {
   runZoned(callback, zoneValues: {_loggerKey: logger});
@@ -16,8 +15,7 @@ const _loggerKey = 'logger';
 
 final _logger = DefaultLogger();
 
-typedef LogFormatter =
-    String Function(LogWrapper wrappedMessage, LoggingOptions options);
+typedef LogFormatter = String Function(LogWrapper wrappedMessage, LoggingOptions options);
 
 class LoggingOptions {
   const LoggingOptions({
@@ -38,11 +36,7 @@ class LoggingOptions {
 }
 
 class LogWrapper {
-  LogWrapper({
-    required this.message,
-    required this.printStackTrace,
-    required this.printError,
-  });
+  LogWrapper({required this.message, required this.printStackTrace, required this.printError});
 
   LogMessage message;
   bool printStackTrace;
@@ -169,12 +163,8 @@ abstract class RefinedLogger {
     bool printError = true,
   });
 
-  void logZoneError(Object error, StackTrace stackTrace) => log(
-    'Zone error',
-    level: LogLevel.error,
-    error: error,
-    stackTrace: stackTrace,
-  );
+  void logZoneError(Object error, StackTrace stackTrace) =>
+      log('Zone error', level: LogLevel.error, error: error, stackTrace: stackTrace);
 
   void logFlutterError(FlutterErrorDetails details) => log(
     details.toString(),
@@ -186,12 +176,7 @@ abstract class RefinedLogger {
   );
 
   bool logPlatformDispatcherError(Object error, StackTrace stackTrace) {
-    log(
-      'Platform dispatcher error',
-      level: LogLevel.error,
-      error: error,
-      stackTrace: stackTrace,
-    );
+    log('Platform dispatcher error', level: LogLevel.error, error: error, stackTrace: stackTrace);
     return true;
   }
 

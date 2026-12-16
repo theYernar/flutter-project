@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 enum AppTextFieldVariant { regular, compact }
 
@@ -93,8 +93,7 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   void didUpdateWidget(AppTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isPassword != widget.isPassword ||
-        oldWidget.obscureText != widget.obscureText) {
+    if (oldWidget.isPassword != widget.isPassword || oldWidget.obscureText != widget.obscureText) {
       _obscureText = widget.isPassword || widget.obscureText;
     }
   }
@@ -130,10 +129,8 @@ class _AppTextFieldState extends State<AppTextField> {
   }
 
   InputDecoration get _decoration {
-    final radius =
-        widget.borderRadius ?? BorderRadius.circular(AppRadius.input);
-    final effectiveFocusedBorderSide =
-        widget.focusedBorderSide ?? _variantFocusedBorderSide;
+    final radius = widget.borderRadius ?? BorderRadius.circular(AppRadius.input);
+    final effectiveFocusedBorderSide = widget.focusedBorderSide ?? _variantFocusedBorderSide;
     final hasBorderOverride =
         widget.borderRadius != null ||
         widget.enabledBorderSide != null ||
@@ -145,19 +142,20 @@ class _AppTextFieldState extends State<AppTextField> {
         (widget.showFocusedBorderWhenFilled
             ? const BorderSide(color: AppColors.mainColor)
             : BorderSide.none);
-    final resolvedEnabledBorderSide =
-        widget.showFocusedBorderWhenFilled && hasValue
+    final resolvedEnabledBorderSide = widget.showFocusedBorderWhenFilled && hasValue
         ? resolvedFocusedBorderSide
         : widget.enabledBorderSide ?? BorderSide.none;
 
-    InputBorder? makeBorder(BorderSide side) => hasBorderOverride
-        ? OutlineInputBorder(borderRadius: radius, borderSide: side)
-        : null;
+    InputBorder? makeBorder(BorderSide side) =>
+        hasBorderOverride ? OutlineInputBorder(borderRadius: radius, borderSide: side) : null;
 
     Widget? effectiveSuffixIcon = widget.suffixIcon;
     if (widget.isPassword && effectiveSuffixIcon == null) {
       effectiveSuffixIcon = IconButton(
-        icon: Icon(_obscureText ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 24),
+        icon: Icon(
+          _obscureText ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+          size: 24,
+        ),
         onPressed: () {
           setState(() {
             _obscureText = !_obscureText;
@@ -178,19 +176,15 @@ class _AppTextFieldState extends State<AppTextField> {
       suffixIcon: effectiveSuffixIcon,
       suffixIconConstraints: widget.suffixIconConstraints,
       border: widget.border ?? makeBorder(resolvedEnabledBorderSide),
-      enabledBorder:
-          widget.enabledBorder ?? makeBorder(resolvedEnabledBorderSide),
-      focusedBorder:
-          widget.focusedBorder ?? makeBorder(resolvedFocusedBorderSide),
+      enabledBorder: widget.enabledBorder ?? makeBorder(resolvedEnabledBorderSide),
+      focusedBorder: widget.focusedBorder ?? makeBorder(resolvedFocusedBorderSide),
       prefixIconColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.focused)
-            ? AppColors.mainColor
-            : AppColors.textSecondary,
+        (states) =>
+            states.contains(WidgetState.focused) ? AppColors.mainColor : AppColors.textSecondary,
       ),
       suffixIconColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.focused)
-            ? AppColors.mainColor
-            : AppColors.textSecondary,
+        (states) =>
+            states.contains(WidgetState.focused) ? AppColors.mainColor : AppColors.textSecondary,
       ),
     );
   }
@@ -218,10 +212,7 @@ class _AppTextFieldState extends State<AppTextField> {
 
   EdgeInsetsGeometry? get _variantContentPadding => switch (widget.variant) {
     AppTextFieldVariant.regular => null,
-    AppTextFieldVariant.compact => const EdgeInsets.symmetric(
-      horizontal: 14,
-      vertical: 15,
-    ),
+    AppTextFieldVariant.compact => const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
   };
 
   Color? get _effectiveFillColor =>

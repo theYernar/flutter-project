@@ -2,8 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
 
-typedef DelegateAccess<D extends ScopeDelegate> =
-    D Function(BuildContext context, {bool listen});
+typedef DelegateAccess<D extends ScopeDelegate> = D Function(BuildContext context, {bool listen});
 
 /// Base for stateful InheritedWidget-backed scopes.
 ///
@@ -18,9 +17,7 @@ abstract class Scope extends StatefulWidget {
   }) {
     final scope = listen
         ? context.dependOnInheritedWidgetOfExactType<_InheritedScope<S>>()
-        : context
-                  .getElementForInheritedWidgetOfExactType<_InheritedScope<S>>()
-                  ?.widget
+        : context.getElementForInheritedWidgetOfExactType<_InheritedScope<S>>()?.widget
               as _InheritedScope<S>?;
     assert(
       scope != null,
@@ -45,8 +42,7 @@ abstract class ScopeDelegate<S extends Scope> extends State<S> {
 
   @override
   @nonVirtual
-  Widget build(BuildContext context) =>
-      _InheritedScope<S>(delegate: this, child: widget._child);
+  Widget build(BuildContext context) => _InheritedScope<S>(delegate: this, child: widget._child);
 }
 
 class _InheritedScope<S extends Scope> extends InheritedWidget {

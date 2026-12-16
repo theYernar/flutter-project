@@ -1,11 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project/src/core/presentation/widgets/buttons/app_primary_button.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
-import 'package:flutter_project/src/feature/app/bloc/app_bloc.dart';
-import 'package:flutter_project/src/feature/app/presentation/pages/main_page.dart';
-import 'package:flutter_project/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_button.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
+import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
+import 'package:sartoria/src/feature/app/presentation/pages/main_page.dart';
+import 'package:sartoria/src/feature/app/router/app_router.dart';
 
 @RoutePage(name: 'LauncherRoute')
 class LauncherPage extends StatefulWidget {
@@ -55,9 +55,7 @@ class _LauncherLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.bgPrimary,
-      body: Center(
-        child: CircularProgressIndicator(color: AppColors.mainColor),
-      ),
+      body: Center(child: CircularProgressIndicator(color: AppColors.mainColor)),
     );
   }
 }
@@ -81,15 +79,12 @@ class _LauncherFailure extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.body16Regular.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTextStyles.body16Regular.copyWith(color: AppColors.textPrimary),
               ),
               const SizedBox(height: AppGaps.lg),
               AppPrimaryButton(
                 label: 'context.localized.commonRetry',
-                onPressed: () =>
-                    context.read<AppBloc>().add(const AppEvent.started()),
+                onPressed: () => context.read<AppBloc>().add(const AppEvent.started()),
               ),
             ],
           ),

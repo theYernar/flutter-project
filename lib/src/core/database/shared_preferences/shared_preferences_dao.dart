@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_project/src/core/utils/talker_logger_util.dart';
+import 'package:sartoria/src/core/utils/talker_logger_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class ISharedPreferencesDao implements SharedPreferencesWithCache {
@@ -10,16 +10,12 @@ abstract class BaseSharedPreferencesDao implements ISharedPreferencesDao {
   final SharedPreferencesWithCache _sharedPreferences;
   final String _name;
 
-  BaseSharedPreferencesDao(
-    SharedPreferencesWithCache sharedPreferences, {
-    required this._name,
-  }) : _sharedPreferences = sharedPreferences;
+  BaseSharedPreferencesDao(SharedPreferencesWithCache sharedPreferences, {required this._name})
+    : _sharedPreferences = sharedPreferences;
 }
 
 mixin _LoggerMixin on BaseSharedPreferencesDao {
-  late final String _logOrigin = kDebugMode
-      ? '($_name)'
-      : 'SharedPreferencesDao($_name)';
+  late final String _logOrigin = kDebugMode ? '($_name)' : 'SharedPreferencesDao($_name)';
 
   void _log(void Function(StringBuffer b) buildLog) {
     final buffer = StringBuffer(_logOrigin)..write(' | ');
@@ -27,10 +23,7 @@ mixin _LoggerMixin on BaseSharedPreferencesDao {
     TalkerLoggerUtil.talker.info(buffer.toString());
   }
 
-  Future<T> _performAsyncLogging<T>(
-    String description,
-    Future<T> Function() action,
-  ) async {
+  Future<T> _performAsyncLogging<T>(String description, Future<T> Function() action) async {
     _log((b) => b..write('Performing "$description".'));
     final result = await action();
     _log((b) => b..write('Successfully performed "$description".'));
@@ -60,26 +53,21 @@ mixin _KeyImplementationMixin on BaseSharedPreferencesDao {
   final Map<String, String> _keyCache = {};
 
   @override
-  String key(String name) =>
-      _keyCache.putIfAbsent(name, () => '$_fullNamespace.$name');
+  String key(String name) => _keyCache.putIfAbsent(name, () => '$_fullNamespace.$name');
 }
 
 mixin _ActionsImplementationMixin on _LoggerMixin {
   @override
-  Future<void> clear() =>
-      _performAsyncLogging('clear', _sharedPreferences.clear);
+  Future<void> clear() => _performAsyncLogging('clear', _sharedPreferences.clear);
 
   @override
-  Future<void> reloadCache() =>
-      _performAsyncLogging('reload', _sharedPreferences.reloadCache);
+  Future<void> reloadCache() => _performAsyncLogging('reload', _sharedPreferences.reloadCache);
 
   @override
   bool containsKey(String key) {
     _log((b) => b..write('Checking if key "$key" exists.'));
     final exists = _sharedPreferences.containsKey(key);
-    _log(
-      (b) => b..write('Key "$key" ${exists ? 'exists' : 'does not exist'}.'),
-    );
+    _log((b) => b..write('Key "$key" ${exists ? 'exists' : 'does not exist'}.'));
     return exists;
   }
 }
@@ -92,19 +80,16 @@ mixin _GettersImplementationMixin on _LoggerMixin {
   bool? getBool(String key) => _getLogging(key, _sharedPreferences.getBool);
 
   @override
-  double? getDouble(String key) =>
-      _getLogging(key, _sharedPreferences.getDouble);
+  double? getDouble(String key) => _getLogging(key, _sharedPreferences.getDouble);
 
   @override
   int? getInt(String key) => _getLogging(key, _sharedPreferences.getInt);
 
   @override
-  String? getString(String key) =>
-      _getLogging(key, _sharedPreferences.getString);
+  String? getString(String key) => _getLogging(key, _sharedPreferences.getString);
 
   @override
-  List<String>? getStringList(String key) =>
-      _getLogging(key, _sharedPreferences.getStringList);
+  List<String>? getStringList(String key) => _getLogging(key, _sharedPreferences.getStringList);
 
   @override
   Set<String> get keys {
@@ -125,8 +110,7 @@ mixin _MutationsImplementationMixin on _LoggerMixin {
       _setLogging(key, value, _sharedPreferences.setDouble);
 
   @override
-  Future<void> setInt(String key, int value) =>
-      _setLogging(key, value, _sharedPreferences.setInt);
+  Future<void> setInt(String key, int value) => _setLogging(key, value, _sharedPreferences.setInt);
 
   @override
   Future<void> setString(String key, String value) =>

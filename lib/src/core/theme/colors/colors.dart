@@ -6,6 +6,7 @@ class AppColors {
 
   static const Color borderColor = Color(0xff242424);
   static const Color green49 = Color(0xff4CAF50);
+  static const Color black = Color(0xFF1A1815);
 
   // ---------- Surfaces ----------
   static const Color bgPrimary = Color(0xFF141414);
@@ -57,6 +58,30 @@ class AppColors {
 
   // ---------- Misc ----------
   static const Color barrierColor = Color.fromRGBO(0, 0, 0, 0.6);
+
+  // ---------- Bottom Navigation ----------
+  static const Color brandBrown = Color(0xFF8B6B52);
+  static const Color brandBrownShadow = Color(0x475A4632);
+  static const Color bottomBarBg = Color(0xFFF5F5F5);
+  static const Color bottomBarBorder = Color(0x2EFFFFFF);
+  static const Color bottomBarIconInactive = Color(0xFF6E6862);
+  static const Color bottomBarBadge = Color(0xFF000000);
+
+  // ---------- Home / Light Editorial ----------
+  static const Color homeBg = Color(0xFFFFFFFF);
+  static const Color homeCardBg = Color(0xFFF5F4F2);
+  static const Color homeTextPrimary = Color(0xFF1A1A1A);
+  static const Color homeTextSecondary = Color(0xFF8C857F);
+  static const Color homeActionLink = Color(0xFF6E6259);
+  static const Color homeSearchFill = Color(0xFFF3EFE9);
+  static const Color homeSearchHint = Color(0xFF9C8F84);
+  static const Color homeSearchChipBorder = Color(0xFFE4DCD3);
+  static const Color saleAccent = Color(0xFF9C4221);
+
+  // ---------- Profile ----------
+  static const Color profileGold = Color(0xFFD6C2A3);
+  static const Color profileCardBorder = Color(0xFFEAE6E1);
+  static const Color profileDivider = Color(0xFFF0ECE8);
 
   // Backwards-compat aliases so existing imports don't break.
   static const Color mainColor = accentOrange;

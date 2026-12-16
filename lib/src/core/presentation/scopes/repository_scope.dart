@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/containers/repository_storage.dart';
-import 'package:flutter_project/src/core/presentation/scopes/scope.dart';
+import 'package:sartoria/src/core/containers/repository_storage.dart';
+import 'package:sartoria/src/core/presentation/scopes/scope.dart';
 
 class RepositoryScope extends Scope {
-  const RepositoryScope({
-    required this.create,
-    required super.child,
-    super.key,
-  });
+  const RepositoryScope({required this.create, required super.child, super.key});
   static const DelegateAccess<_RepositoryScopeDelegate> _delegateOf =
       Scope.delegateOf<RepositoryScope, _RepositoryScopeDelegate>;
 
   final IRepositoryStorage Function(BuildContext context) create;
 
-  static IRepositoryStorage of(BuildContext context) =>
-      _delegateOf(context)._storage;
+  static IRepositoryStorage of(BuildContext context) => _delegateOf(context)._storage;
 
   @override
   ScopeDelegate<RepositoryScope> createDelegate() => _RepositoryScopeDelegate();

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/presentation/widgets/checkboxes/app_check.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/presentation/widgets/checkboxes/app_check.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 /// Description of a single row inside [AppCheckListCard].
 class AppCheckListItem<T> {
@@ -38,8 +38,7 @@ class AppCheckListCard<T> extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 1, thickness: 1, color: AppColors.surface2),
+            if (i > 0) const Divider(height: 1, thickness: 1, color: AppColors.surface2),
             _Row(
               item: items[i],
               isSelected: selected.contains(items[i].value),
@@ -53,11 +52,7 @@ class AppCheckListCard<T> extends StatelessWidget {
 }
 
 class _Row<T> extends StatelessWidget {
-  const _Row({
-    required this.item,
-    required this.isSelected,
-    required this.onToggle,
-  });
+  const _Row({required this.item, required this.isSelected, required this.onToggle});
 
   final AppCheckListItem<T> item;
   final bool isSelected;
@@ -74,9 +69,7 @@ class _Row<T> extends StatelessWidget {
             Expanded(
               child: Text(
                 item.label,
-                style: AppTextStyles.body16Medium.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTextStyles.body16Medium.copyWith(color: AppColors.textPrimary),
               ),
             ),
             AppCheck(value: isSelected, onChanged: (_) => onToggle()),

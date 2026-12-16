@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 
 extension IntegerExtension on num? {
-
   ///
   /// Example: 1000 -> 1 000
   ///
@@ -14,4 +13,3 @@ extension IntegerExtension on num? {
     return priceFormatter.format(this).replaceAll(',', ' ');
   }
 }
-

@@ -156,3 +156,10 @@ Extensions live in `lib/src/core/utils/extensions/`. **Always prefer using an ex
 - **Never duplicate extension logic inline.** For example, use `context.localized` instead of `Localization.of(context)`, and `myNumber.thousandFormat()` instead of manual `NumberFormat` calls.
 - **Check this table first** before writing any utility helper. If the logic fits an existing extension, use it.
 - **When adding new helpers**, place them in the matching extension file or create a new `<type>_extension.dart` in the same directory. Follow the existing naming convention (`<Type>Extension on <Type>`).
+
+## 11. Safe File Editing & Preserving User Changes
+The user actively edits files between turns (custom SVG icons, colors, assets, spacing, `pubspec.yaml`, etc.). Always protect user changes:
+- **Read before editing**: Always read an existing file in the current turn before modifying it — never assume its contents match an earlier turn.
+- **Prefer `edit_file` over full-file overwrites**: Use surgical `edit_file` replacements on existing files instead of rewriting the whole file with `write_file(Overwrite: true)`, unless creating a brand-new file or explicitly replacing its entire structure after reading the latest version.
+- **Never revert user edits**: Keep custom assets (`Assets.icons.*`, `Assets.images.*`), color overrides, and manual layout tweaks intact when adding new behavior.
+- **Verify after editing**: Check that no duplicate entries, duplicate classes, or overwritten user changes were introduced, and run `make check` (`dart format .` + `flutter analyze`) before replying.

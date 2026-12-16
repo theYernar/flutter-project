@@ -5,10 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// `CompositionRoot`. Features should read from this container via
 /// `DependenciesScope.of(context)` and not instantiate dependencies themselves.
 base class DependenciesContainer {
-  const DependenciesContainer({
-    required this.packageInfo,
-    required this.sharedPreferences,
-  });
+  const DependenciesContainer({required this.packageInfo, required this.sharedPreferences});
 
   final PackageInfo packageInfo;
   final SharedPreferencesWithCache sharedPreferences;

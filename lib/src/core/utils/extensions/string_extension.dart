@@ -1,8 +1,6 @@
 extension StringExtension on String {
-  String limit(int length) =>
-      length < this.length ? substring(0, length) : this;
+  String limit(int length) => length < this.length ? substring(0, length) : this;
 
-  
   ///
   /// Example: 77777777777 -> +7 777 777 77 77
   ///

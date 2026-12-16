@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project/src/core/utils/extensions/string_extension.dart';
-import 'package:flutter_project/src/core/utils/refined_logger.dart';
+import 'package:sartoria/src/core/utils/extensions/string_extension.dart';
+import 'package:sartoria/src/core/utils/refined_logger.dart';
 
 /// [BlocObserver] which logs all bloc state changes, errors and events.
 class AppBlocObserver extends BlocObserver {
@@ -9,10 +9,7 @@ class AppBlocObserver extends BlocObserver {
   final RefinedLogger logger;
 
   @override
-  void onTransition(
-    Bloc<Object?, Object?> bloc,
-    Transition<Object?, Object?> transition,
-  ) {
+  void onTransition(Bloc<Object?, Object?> bloc, Transition<Object?, Object?> transition) {
     final logMessage = StringBuffer()
       ..writeln('Bloc: ${bloc.runtimeType}')
       ..writeln('Event: ${transition.event.runtimeType}')
@@ -43,12 +40,7 @@ class AppBlocObserver extends BlocObserver {
       ..writeln('Bloc: ${bloc.runtimeType}')
       ..writeln(error.toString());
 
-    logger.error(
-      logMessage.toString(),
-      error: error,
-      stackTrace: stackTrace,
-      printError: false,
-    );
+    logger.error(logMessage.toString(), error: error, stackTrace: stackTrace, printError: false);
     super.onError(bloc, error, stackTrace);
   }
 }

@@ -4,14 +4,14 @@ import 'package:bloc_concurrency/bloc_concurrency.dart' as bloc_concurrency;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project/src/core/constant/config.dart';
-import 'package:flutter_project/src/core/utils/app_bloc_observer.dart';
-import 'package:flutter_project/src/core/utils/refined_logger.dart';
-import 'package:flutter_project/src/core/utils/talker_logger_util.dart';
-import 'package:flutter_project/src/feature/app/bloc/app_restart_bloc.dart';
-import 'package:flutter_project/src/feature/app/initialization/logic/composition_root.dart';
-import 'package:flutter_project/src/feature/app/initialization/widget/initialization_failed_app.dart';
-import 'package:flutter_project/src/feature/app/presentation/app.dart';
+import 'package:sartoria/src/core/constant/config.dart';
+import 'package:sartoria/src/core/utils/app_bloc_observer.dart';
+import 'package:sartoria/src/core/utils/refined_logger.dart';
+import 'package:sartoria/src/core/utils/talker_logger_util.dart';
+import 'package:sartoria/src/feature/app/bloc/app_restart_bloc.dart';
+import 'package:sartoria/src/feature/app/initialization/logic/composition_root.dart';
+import 'package:sartoria/src/feature/app/initialization/widget/initialization_failed_app.dart';
+import 'package:sartoria/src/feature/app/presentation/app.dart';
 import 'package:talker_bloc_logger/talker_bloc_logger.dart';
 
 /// Boots the app: sets up logging, error hooks, the bloc observer, runs
@@ -25,8 +25,7 @@ final class AppRunner {
     binding.deferFirstFrame();
 
     FlutterError.onError = logger.logFlutterError;
-    WidgetsBinding.instance.platformDispatcher.onError =
-        logger.logPlatformDispatcherError;
+    WidgetsBinding.instance.platformDispatcher.onError = logger.logPlatformDispatcherError;
 
     if (kDebugMode) {
       Bloc.observer = TalkerBlocObserver(
@@ -59,11 +58,7 @@ final class AppRunner {
         TalkerLoggerUtil.talker.error('Initialization failed', e, stackTrace);
         logger.error('Initialization failed', error: e, stackTrace: stackTrace);
         runApp(
-          InitializationFailedApp(
-            error: e,
-            stackTrace: stackTrace,
-            onRetryInitialization: run,
-          ),
+          InitializationFailedApp(error: e, stackTrace: stackTrace, onRetryInitialization: run),
         );
         rethrow;
       } finally {

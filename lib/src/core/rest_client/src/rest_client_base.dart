@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:flutter_project/src/core/rest_client/rest_client.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
+import 'package:sartoria/src/core/rest_client/rest_client.dart';
 
 @immutable
 abstract base class RestClientBase implements IRestClient {
@@ -149,8 +149,7 @@ abstract base class RestClientBase implements IRestClient {
     try {
       final decodedBody = switch (body) {
         final Map<String, Object?> map => map,
-        final String str =>
-          str.contains('html') ? {'HTML error': str} : await _decodeString(str),
+        final String str => str.contains('html') ? {'HTML error': str} : await _decodeString(str),
         final List<int> bytes => await _decodeBytes(bytes),
         final List<dynamic> list => {'data': list.cast<Map<String, dynamic>>()},
         _ => throw WrongResponseTypeException(
@@ -164,11 +163,7 @@ abstract base class RestClientBase implements IRestClient {
       }
 
       if (decodedBody case {'error': final Map<String, Object?> error}) {
-        throw CustomBackendException(
-          cause: error,
-          statusCode: statusCode,
-          message: '',
-        );
+        throw CustomBackendException(cause: error, statusCode: statusCode, message: '');
       }
 
       if (decodedBody case {'data': final Map<String, Object?> data}) {
@@ -203,9 +198,7 @@ abstract base class RestClientBase implements IRestClient {
   Future<Map<String, Object?>?> _decodeBytes(List<int> bytes) async {
     if (bytes.isEmpty) return null;
     if (bytes.length > 1000) {
-      return Isolate.run(
-        () => _jsonUTF8.decode(bytes)! as Map<String, Object?>,
-      );
+      return Isolate.run(() => _jsonUTF8.decode(bytes)! as Map<String, Object?>);
     }
     return _jsonUTF8.decode(bytes)! as Map<String, Object?>;
   }

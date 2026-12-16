@@ -1,4 +1,4 @@
-import 'package:flutter_project/src/feature/app/initialization/model/environment.dart';
+import 'package:sartoria/src/feature/app/initialization/model/environment.dart';
 
 /// Application configuration.
 class Config {
@@ -29,9 +29,7 @@ class Config {
     if (override.isNotEmpty) return override;
 
     return switch (environment) {
-      Environment.dev ||
-      Environment.staging ||
-      Environment.prod => _projectApiBaseUrl,
+      Environment.dev || Environment.staging || Environment.prod => _projectApiBaseUrl,
     };
   }
 }

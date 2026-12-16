@@ -1,18 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_project/src/core/utils/extensions/context_extension.dart';
-import 'package:flutter_project/src/feature/app/initialization/model/dependencies_container.dart';
+import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
+import 'package:sartoria/src/feature/app/initialization/model/dependencies_container.dart';
 
 /// Provides composed [DependenciesContainer] to the widget tree.
 ///
 /// For widget tests subclass [TestDependenciesContainer] and override only
 /// the dependencies your test touches.
 class DependenciesScope extends InheritedWidget {
-  const DependenciesScope({
-    required super.child,
-    required this.dependencies,
-    super.key,
-  });
+  const DependenciesScope({required super.child, required this.dependencies, super.key});
 
   final DependenciesContainer dependencies;
 
@@ -22,9 +18,7 @@ class DependenciesScope extends InheritedWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<DependenciesContainer>('dependencies', dependencies),
-    );
+    properties.add(DiagnosticsProperty<DependenciesContainer>('dependencies', dependencies));
   }
 
   @override

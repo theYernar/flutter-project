@@ -1,13 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_project/src/core/rest_client/src/dio_rest_client/rest_client_dio.dart';
 import 'package:meta/meta.dart';
+import 'package:sartoria/src/core/rest_client/src/dio_rest_client/rest_client_dio.dart';
 
 /// Rest client backed by [Dio].
 final class RestClientDio extends RestClientBase {
-  RestClientDio({required this.baseUrl, required this.dioClient})
-    : super(baseUrl: baseUrl);
+  RestClientDio({required this.baseUrl, required this.dioClient}) : super(baseUrl: baseUrl);
   final DioClient dioClient;
   final String baseUrl;
 
@@ -80,8 +79,7 @@ final class RestClientDio extends RestClientBase {
           returnFullData: returnFullData,
         );
 
-        if ((e.response?.data.toString().contains('<!DOCTYPE html>') ??
-                false) ||
+        if ((e.response?.data.toString().contains('<!DOCTYPE html>') ?? false) ||
             (e.response?.data.toString().contains('html>') ?? false)) {
           Error.throwWithStackTrace(
             CustomBackendException(
@@ -107,8 +105,7 @@ final class RestClientDio extends RestClientBase {
       Error.throwWithStackTrace(
         ClientException(
           message:
-              (e.response?.data as Map<String, dynamic>?)?['message']
-                  as String? ??
+              (e.response?.data as Map<String, dynamic>?)?['message'] as String? ??
               e.message ??
               'Client exception',
           statusCode: e.response?.statusCode,
@@ -118,10 +115,7 @@ final class RestClientDio extends RestClientBase {
         e.stackTrace,
       );
     } on Object catch (e, stack) {
-      Error.throwWithStackTrace(
-        ClientException(message: e.toString(), cause: e),
-        stack,
-      );
+      Error.throwWithStackTrace(ClientException(message: e.toString(), cause: e), stack);
     }
   }
 
@@ -273,10 +267,7 @@ final class RestClientDio extends RestClientBase {
         e.stackTrace,
       );
     } on Object catch (e, stack) {
-      Error.throwWithStackTrace(
-        ClientException(message: e.toString(), cause: e),
-        stack,
-      );
+      Error.throwWithStackTrace(ClientException(message: e.toString(), cause: e), stack);
     }
   }
 
@@ -286,9 +277,7 @@ final class RestClientDio extends RestClientBase {
           error.response!.data != null &&
           error.response!.data is Map<String, dynamic>) {
         final responseDataMap = error.response!.data as Map<String, dynamic>;
-        return (((responseDataMap['data'] as Map<String, dynamic>?)?['reset']
-                    as List?) ??
-                [])
+        return (((responseDataMap['data'] as Map<String, dynamic>?)?['reset'] as List?) ?? [])
             .isNotEmpty;
       }
       return false;

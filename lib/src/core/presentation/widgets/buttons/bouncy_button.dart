@@ -5,20 +5,15 @@ class BouncyButton extends StatefulWidget {
   final Widget child;
   final double? upperBound;
 
-  const BouncyButton({
-    super.key,
-    required this.onTap,
-    required this.child,
-    this.upperBound,
-  });
+  const BouncyButton({super.key, required this.onTap, required this.child, this.upperBound});
 
   @override
   State<BouncyButton> createState() => _BouncyButtonState();
 }
 
-class _BouncyButtonState extends State<BouncyButton>
-    with SingleTickerProviderStateMixin {
+class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderStateMixin {
   double _scale = 1.0;
+  bool _isDisposed = false;
   late AnimationController _controller;
 
   @override
@@ -28,17 +23,28 @@ class _BouncyButtonState extends State<BouncyButton>
         AnimationController(
           vsync: this,
           duration: const Duration(milliseconds: 100),
-          lowerBound: 0.0,
           upperBound: widget.upperBound ?? 0.1,
         )..addListener(() {
+          if (!mounted || _isDisposed) return;
           setState(() {
             _scale = 1 - _controller.value;
           });
         });
   }
 
+  void _pressDown() {
+    if (!mounted || _isDisposed) return;
+    _controller.forward();
+  }
+
+  void _release() {
+    if (!mounted || _isDisposed) return;
+    _controller.reverse();
+  }
+
   @override
   void dispose() {
+    _isDisposed = true;
     _controller.dispose();
     super.dispose();
   }
@@ -46,9 +52,9 @@ class _BouncyButtonState extends State<BouncyButton>
   @override
   Widget build(BuildContext context) {
     return Listener(
-      onPointerDown: (_) => _controller.forward(),
-      onPointerUp: (_) => _controller.reverse(),
-      onPointerCancel: (_) => _controller.reverse(),
+      onPointerDown: (_) => _pressDown(),
+      onPointerUp: (_) => _release(),
+      onPointerCancel: (_) => _release(),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,

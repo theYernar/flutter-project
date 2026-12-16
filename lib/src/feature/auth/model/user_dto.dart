@@ -15,6 +15,5 @@ sealed class UserDTO with _$UserDTO {
     String? updatedAt,
   }) = _UserDTO;
 
-  factory UserDTO.fromJson(Map<String, dynamic> json) =>
-      _$UserDTOFromJson(json);
+  factory UserDTO.fromJson(Map<String, dynamic> json) => _$UserDTOFromJson(json);
 }

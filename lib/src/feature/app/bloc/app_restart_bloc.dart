@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/utils/talker_logger_util.dart';
+import 'package:sartoria/src/core/utils/talker_logger_util.dart';
 
 /// Forces the entire widget subtree to rebuild by changing a `UniqueKey`.
 /// Useful after logout / locale change / theme reset.
@@ -15,10 +15,7 @@ class AppRestartBloc extends Bloc<AppRestartEvent, AppRestartState> {
   Key _key = UniqueKey();
   Key get uniqueKey => _key;
 
-  Future<void> _onRestart(
-    AppRestartEventRestartApp event,
-    Emitter<AppRestartState> emit,
-  ) async {
+  Future<void> _onRestart(AppRestartEventRestartApp event, Emitter<AppRestartState> emit) async {
     try {
       emit(const AppRestartStateLoading());
       _key = UniqueKey();

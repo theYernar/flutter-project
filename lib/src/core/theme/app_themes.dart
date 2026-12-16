@@ -3,6 +3,7 @@ part of 'resources.dart';
 mixin AppTheme {
   static ThemeData get dark => ThemeData(
     useMaterial3: true,
+    fontFamily: 'Jost',
     brightness: Brightness.dark,
     scaffoldBackgroundColor: AppColors.bgPrimary,
     splashColor: const Color.fromARGB(64, 42, 42, 42),
@@ -105,18 +106,16 @@ mixin AppTheme {
 
   static ThemeData get light => ThemeData(
     useMaterial3: true,
+    fontFamily: 'Jost',
     brightness: Brightness.light,
-    scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+    scaffoldBackgroundColor: const Color(0xffffffff),
     splashColor: const Color.fromARGB(32, 0, 0, 0),
     highlightColor: const Color.fromARGB(32, 0, 0, 0),
     colorScheme: const ColorScheme.light(
       primary: AppColors.mainColor,
-      onPrimary: Colors.white,
       secondary: AppColors.accentLime,
       onSecondary: Color(0xFF1A1A1A),
-      surface: Colors.white,
       error: AppColors.error,
-      onError: Colors.white,
     ),
     textTheme: defaultTargetPlatform == TargetPlatform.iOS
         ? const TextTheme(

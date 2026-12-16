@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project/src/core/constant/localization/localization.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
-import 'package:flutter_project/src/feature/app/bloc/app_bloc.dart';
-import 'package:flutter_project/src/feature/app/presentation/widgets/app_router_builder.dart';
-import 'package:flutter_project/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/core/constant/localization/localization.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
+import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
+import 'package:sartoria/src/feature/app/presentation/widgets/app_router_builder.dart';
+import 'package:sartoria/src/feature/app/router/app_router.dart';
 
 /// Entry point to the MaterialApp.router with theme, locales and routing.
 class MaterialContext extends StatelessWidget {
@@ -24,9 +24,9 @@ class MaterialContext extends StatelessWidget {
           }
         },
         child: MaterialApp.router(
-          title: 'Project',
+          title: 'Sartoria',
           locale: const Locale('ru'),
-          onGenerateTitle: (context) => 'Project',
+          onGenerateTitle: (context) => 'Sartoria',
           routerConfig: routerConfig,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,

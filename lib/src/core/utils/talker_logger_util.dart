@@ -13,14 +13,9 @@ class TalkerLoggerUtil {
   static final TalkerLoggerUtil _instance = TalkerLoggerUtil._internal();
 
   static final Talker talker = TalkerFlutter.init(
-    logger: TalkerLogger(
-      formatter: ShortStackTraceFormatter(enableBorders: !Platform.isAndroid),
-    ),
+    logger: TalkerLogger(formatter: ShortStackTraceFormatter(enableBorders: !Platform.isAndroid)),
     settings: TalkerSettings(
-      useConsoleLogs: !(const bool.fromEnvironment(
-        'dart.vm.product',
-        defaultValue: true,
-      )),
+      useConsoleLogs: !(const bool.fromEnvironment('dart.vm.product', defaultValue: true)),
       colors: {TalkerKey.verbose: AnsiPen()..yellow()},
     ),
   );
@@ -71,10 +66,7 @@ extension TalkerFlutter on Talker {
       print(message);
       return;
     }
-    if ([
-      TargetPlatform.iOS,
-      TargetPlatform.macOS,
-    ].contains(defaultTargetPlatform)) {
+    if ([TargetPlatform.iOS, TargetPlatform.macOS].contains(defaultTargetPlatform)) {
       log(message, name: 'project');
       return;
     }
@@ -83,10 +75,7 @@ extension TalkerFlutter on Talker {
 }
 
 class ShortStackTraceFormatter implements LoggerFormatter {
-  const ShortStackTraceFormatter({
-    this.maxStackLines = 15,
-    this.enableBorders = true,
-  });
+  const ShortStackTraceFormatter({this.maxStackLines = 15, this.enableBorders = true});
 
   final int maxStackLines;
   final bool enableBorders;
@@ -118,10 +107,7 @@ class ShortStackTraceFormatter implements LoggerFormatter {
       if (!settings.enableColors) {
         return formattedMsg;
       }
-      return formattedMsg
-          .split('\n')
-          .map((e) => details.pen.write(e))
-          .join('\n');
+      return formattedMsg.split('\n').map((e) => details.pen.write(e)).join('\n');
     }
 
     final underline = ConsoleUtils.getUnderline(

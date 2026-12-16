@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/presentation/widgets/buttons/app_ink_button.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/presentation/widgets/buttons/app_ink_button.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 class AppOutlineButton extends StatelessWidget {
   const AppOutlineButton({
@@ -28,8 +28,7 @@ class AppOutlineButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
     final resolvedTextColor = textColor ?? AppColors.textPrimary;
-    final resolvedBorderColor =
-        borderColor ?? AppColors.textPrimary.withValues(alpha: 0.78);
+    final resolvedBorderColor = borderColor ?? AppColors.textPrimary.withValues(alpha: 0.78);
     final labelStyle = (textStyle ?? AppTextStyles.body14Semibold).copyWith(
       color: isEnabled ? resolvedTextColor : AppColors.disabledText,
     );
@@ -44,12 +43,7 @@ class AppOutlineButton extends StatelessWidget {
         ),
       ),
       onTap: isEnabled ? onPressed : null,
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: labelStyle,
-      ),
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: labelStyle),
     );
   }
 }

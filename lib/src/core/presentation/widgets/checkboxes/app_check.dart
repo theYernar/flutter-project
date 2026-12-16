@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 /// 24×24 rounded checkbox styled for dark theme.
 ///
@@ -28,13 +28,7 @@ class AppCheck extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        child: value
-            ? const Icon(
-                Icons.check_rounded,
-                size: 16,
-                color: Color(0xFF1A1A1A),
-              )
-            : null,
+        child: value ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF1A1A1A)) : null,
       ),
     );
   }

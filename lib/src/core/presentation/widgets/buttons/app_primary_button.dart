@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
-import 'package:flutter_project/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/theme/resources.dart';
 
 enum AppPrimaryButtonStyle { primary, secondary }
 
@@ -57,9 +57,7 @@ class AppPrimaryButton extends StatelessWidget {
     final labelColor = isVisuallyEnabled
         ? enabledTextColor ?? spec.enabledText
         : disabledTextColor ?? spec.disabledText;
-    final labelStyle = (textStyle ?? spec.textStyle).copyWith(
-      color: labelColor,
-    );
+    final labelStyle = (textStyle ?? spec.textStyle).copyWith(color: labelColor);
 
     return SizedBox(
       width: double.infinity,
@@ -111,12 +109,7 @@ class _ButtonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelWidget = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
+    final labelWidget = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     if (leading == null && trailing == null) return Center(child: labelWidget);
 
     return Padding(

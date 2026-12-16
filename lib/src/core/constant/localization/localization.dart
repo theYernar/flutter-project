@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_project/src/core/constant/localization/translations/app_localizations.dart';
+import 'package:sartoria/src/core/constant/localization/translations/app_localizations.dart';
 
 /// Localization helper around the generated [AppLocalizations].
 final class Localization {
@@ -29,8 +29,7 @@ final class Localization {
   }
 
   static AppLocalizations of(BuildContext context) =>
-      AppLocalizations.of(context) ??
-      (throw FlutterError('No Localization found in context'));
+      AppLocalizations.of(context) ?? (throw FlutterError('No Localization found in context'));
 
   static late AppLocalizations _localizations;
 
