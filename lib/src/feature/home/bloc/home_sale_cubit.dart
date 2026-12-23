@@ -12,6 +12,7 @@ class HomeSaleCubit extends Cubit<HomeSaleState> {
 
   Future<void> loadSale({String? filter}) async {
     final targetFilter = filter ?? state.selectedFilter;
+    if (state is _Loading && state.selectedFilter == targetFilter) return;
     final previousData = state.data;
 
     emit(HomeSaleState.loading(selectedFilter: targetFilter, data: previousData));

@@ -12,6 +12,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   Future<void> loadHome({String? category}) async {
     final targetCategory = category ?? state.selectedCategory;
+    if (state is _Loading && state.selectedCategory == targetCategory) return;
     final previousData = state.data;
 
     emit(HomeState.loading(selectedCategory: targetCategory, data: previousData));

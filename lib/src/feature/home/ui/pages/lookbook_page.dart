@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,16 +14,25 @@ import 'package:sartoria/src/feature/home/ui/widgets/lookbook_header.dart';
 import 'package:sartoria/src/feature/home/ui/widgets/lookbook_tabs.dart';
 
 @RoutePage()
-class LookbookPage extends StatelessWidget {
+class LookbookPage extends StatelessWidget implements AutoRouteWrapper {
   const LookbookPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          LookbookCubit(repository: context.repository.homeRepository)..loadLookbook(),
-      child: const _LookbookPageContent(),
+  Widget wrappedRoute(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              LookbookCubit(repository: context.repository.homeRepository)..loadLookbook(),
+        ),
+      ],
+      child: this,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const _LookbookPageContent();
   }
 }
 
@@ -47,9 +57,7 @@ class _LookbookPageContent extends StatelessWidget {
                 children: [
                   LookbookHeader(onBackTap: () => context.router.maybePop(), onShareTap: () {}),
                   if (data == null && state.isLoading)
-                    const Expanded(
-                      child: Center(child: CircularProgressIndicator(color: AppColors.brandBrown)),
-                    )
+                    const Expanded(child: Center(child: CupertinoActivityIndicator()))
                   else if (data == null && state.failureMessage != null)
                     Expanded(
                       child: HomeFailureView(
@@ -131,12 +139,17 @@ class _LookbookFeedBody extends StatelessWidget {
               totalCount: looks.length,
               onBuyLookTap: () {
                 final look = looks[i];
-                context.router.push(
-                  ProductDetailRoute(
-                    productId: '${look['product_id'] ?? look['id'] ?? 'product'}',
-                    initialProduct: look,
-                  ),
-                );
+                final productId = look['product_id'] as String?;
+                if (productId != null && productId.isNotEmpty) {
+                  context.router.push(
+                    ProductDetailRoute(productId: productId, initialProduct: look),
+                  );
+                  return;
+                }
+                final slug = '${look['slug'] ?? look['id'] ?? ''}';
+                if (slug.isNotEmpty) {
+                  context.router.push(PhotoshootRoute(shootId: slug, initialShoot: look));
+                }
               },
               onTryAiTap: () => context.router.popUntilRoot(),
             ),

@@ -14,6 +14,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     required String productId,
     Map<String, dynamic>? initialProduct,
   }) async {
+    if (state.isLoading) return;
     emit(state.copyWith(isLoading: true, failureMessage: null));
 
     try {

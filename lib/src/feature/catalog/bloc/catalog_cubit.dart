@@ -12,6 +12,7 @@ class CatalogCubit extends Cubit<CatalogState> {
 
   Future<void> loadCatalog({String? section}) async {
     final targetSection = section ?? state.selectedSection;
+    if (state is _Loading && state.selectedSection == targetSection) return;
     final previousData = state.data;
 
     emit(CatalogState.loading(selectedSection: targetSection, data: previousData));

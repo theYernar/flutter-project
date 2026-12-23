@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +17,7 @@ import 'package:sartoria/src/feature/catalog/ui/widgets/catalog_product_grid.dar
 import 'package:sartoria/src/feature/catalog/ui/widgets/catalog_section_tabs.dart';
 
 @RoutePage()
-class CatalogCategoryPage extends StatelessWidget {
+class CatalogCategoryPage extends StatelessWidget implements AutoRouteWrapper {
   const CatalogCategoryPage({
     required this.categoryId,
     required this.categoryTitle,
@@ -29,15 +30,24 @@ class CatalogCategoryPage extends StatelessWidget {
   final String section;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => CatalogCategoryCubit(
-        repository: context.repository.catalogRepository,
-        categoryId: categoryId,
-        section: section,
-      )..loadProducts(),
-      child: _CatalogCategoryContent(categoryTitle: categoryTitle),
+  Widget wrappedRoute(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => CatalogCategoryCubit(
+            repository: context.repository.catalogRepository,
+            categoryId: categoryId,
+            section: section,
+          )..loadProducts(),
+        ),
+      ],
+      child: this,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _CatalogCategoryContent(categoryTitle: categoryTitle);
   }
 }
 
@@ -60,10 +70,16 @@ class _CatalogCategoryContent extends StatelessWidget {
               CatalogCategoryHeader(
                 title: categoryTitle,
                 onBackTap: () => context.router.maybePop(),
-                onFilterTap: () {
-                  final count =
-                      context.read<CatalogCategoryCubit>().state.data?['total_count'] as int? ?? 12;
-                  FilterBottomSheet.show(context, resultsCount: count);
+                onFilterTap: () async {
+                  final cubit = context.read<CatalogCategoryCubit>();
+                  final count = cubit.state.data?['total_count'] as int? ?? 0;
+                  final applied = await FilterBottomSheet.show(
+                    context,
+                    initialFilters: cubit.state.activeFilters,
+                    resultsCount: count,
+                  );
+                  if (applied == null || !context.mounted) return;
+                  await cubit.applyFilters(applied);
                 },
               ),
               Expanded(
@@ -78,9 +94,7 @@ class _CatalogCategoryContent extends StatelessWidget {
                           onRetry: () => context.read<CatalogCategoryCubit>().loadProducts(),
                         );
                       }
-                      return const Center(
-                        child: CircularProgressIndicator(color: AppColors.brandBrown),
-                      );
+                      return const Center(child: CupertinoActivityIndicator());
                     }
 
                     final subFilters = _extractMapList(data['sub_filters']);
@@ -158,7 +172,8 @@ class _CatalogCategoryContent extends StatelessWidget {
                                         banner: editorialBanner,
                                         onTap: () => context.router.push(
                                           PhotoshootRoute(
-                                            shootId: 'shoot_women_2',
+                                            shootId:
+                                                '${editorialBanner['id'] ?? 'demo-collection'}',
                                             initialShoot: editorialBanner,
                                           ),
                                         ),

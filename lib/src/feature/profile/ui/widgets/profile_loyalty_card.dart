@@ -84,10 +84,12 @@ class ProfileLoyaltyCard extends StatelessWidget {
                       ),
                       const Gap(6),
                       Text(
-                        context.localized.profileBonusesSubtitle(
-                          nextTierRemaining.thousandFormat(),
-                          currency,
-                        ),
+                        bonuses <= 0 && nextTierRemaining <= 0
+                            ? context.localized.profileBonusesEmptySubtitle
+                            : context.localized.profileBonusesSubtitle(
+                                nextTierRemaining.thousandFormat(),
+                                currency,
+                              ),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 13,

@@ -10,6 +10,7 @@ class AppMediaImage extends StatelessWidget {
     this.borderRadius = BorderRadius.zero,
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
+    this.backgroundColor = AppColors.homeCardBg,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class AppMediaImage extends StatelessWidget {
   final BorderRadius borderRadius;
   final BoxFit fit;
   final Alignment alignment;
+  final Color backgroundColor;
 
   bool get _isNetworkUrl => imageUrl.startsWith('http://') || imageUrl.startsWith('https://');
 
@@ -54,7 +56,7 @@ class AppMediaImage extends StatelessWidget {
       child: SizedBox(
         width: width,
         height: height,
-        child: ColoredBox(color: AppColors.homeCardBg, child: image),
+        child: ColoredBox(color: backgroundColor, child: image),
       ),
     );
   }

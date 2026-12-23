@@ -86,6 +86,401 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileBoutiqueFitting => 'Запись на примерку в бутике';
 
   @override
+  String get profileBonusesEmptySubtitle => 'бонусов · первые придут после покупки';
+
+  @override
+  String get profileOrdersEmptyTitle => 'Здесь появятся ваши заказы';
+
+  @override
+  String get profileGoToCatalog => 'Перейти в каталог';
+
+  @override
+  String get profileAddressesAndPayment => 'Адреса и оплата';
+
+  @override
+  String get profileReturns => 'Возвраты';
+
+  @override
+  String get profileGuestTitle => 'Войдите в профиль';
+
+  @override
+  String get profileGuestSubtitle => 'Заказы, бонусы Elemento Club и избранное будут под рукой.';
+
+  @override
+  String get profileGuestSignInButton => 'Войти или зарегистрироваться';
+
+  @override
+  String get profileDeliveryAndReturns => 'Доставка и возврат';
+
+  @override
+  String get profileContactUs => 'Связаться с нами';
+
+  @override
+  String get ordersPageTitle => 'МОИ ЗАКАЗЫ';
+
+  @override
+  String get ordersTabActive => 'Активные';
+
+  @override
+  String get ordersTabCompleted => 'Завершённые';
+
+  @override
+  String ordersNumberLabel(Object number) {
+    return 'Заказ № $number';
+  }
+
+  @override
+  String ordersDetailHeader(Object number) {
+    return 'ЗАКАЗ № $number';
+  }
+
+  @override
+  String get ordersRatePurchase => 'Оценить покупку';
+
+  @override
+  String get ordersEmptyActiveTitle => 'Активных заказов нет';
+
+  @override
+  String get ordersEmptyActiveSubtitle =>
+      'Когда вы что-нибудь закажете, здесь будет видно, где посылка.';
+
+  @override
+  String get ordersEmptyCompletedTitle => 'Завершённых заказов нет';
+
+  @override
+  String get ordersEmptyCompletedSubtitle => 'Здесь появятся доставленные и отменённые заказы.';
+
+  @override
+  String get ordersDeliveryCourier => 'Доставка курьером';
+
+  @override
+  String get ordersDeliveryPickup => 'Самовывоз';
+
+  @override
+  String ordersRecipientLabel(Object name) {
+    return 'Получатель: $name';
+  }
+
+  @override
+  String get ordersSummaryItems => 'Товары';
+
+  @override
+  String get ordersSummaryDelivery => 'Доставка';
+
+  @override
+  String get ordersSummaryDeliveryFree => 'Бесплатно';
+
+  @override
+  String get ordersSummaryPayment => 'Оплата';
+
+  @override
+  String ordersSummaryPaymentCard(Object last4) {
+    return 'Карта ···· $last4';
+  }
+
+  @override
+  String get ordersSummaryTotal => 'Итого';
+
+  @override
+  String get ordersElectronicReceipt => 'Электронный чек';
+
+  @override
+  String get ordersActionCancel => 'Отменить';
+
+  @override
+  String get ordersActionContact => 'Связаться';
+
+  @override
+  String get ordersActionReturn => 'Вернуть';
+
+  @override
+  String get ordersActionRate => 'Оценить';
+
+  @override
+  String get returnHeaderTitle => 'ВОЗВРАТ';
+
+  @override
+  String get returnsPageTitle => 'ВОЗВРАТЫ';
+
+  @override
+  String get returnWhatTitle => 'Что вернуть?';
+
+  @override
+  String returnUntilSubtitle(Object date) {
+    return 'Вернуть можно до $date';
+  }
+
+  @override
+  String get returnReasonTitle => 'Почему возвращаете?';
+
+  @override
+  String get returnReasonSize => 'Не подошёл размер';
+
+  @override
+  String get returnReasonStyleOrColor => 'Не подошёл фасон или цвет';
+
+  @override
+  String get returnReasonDefect => 'Есть брак';
+
+  @override
+  String get returnReasonDefectHint => 'Попросим фото';
+
+  @override
+  String get returnReasonOther => 'Другая причина';
+
+  @override
+  String get returnHandoffTitle => 'Как передать';
+
+  @override
+  String get returnHandoffCourier => 'Заберёт курьер';
+
+  @override
+  String get returnHandoffBoutique => 'Принесу в бутик';
+
+  @override
+  String get returnBoutiqueAddress => 'Алматы, пр. Достык, 134 · Бутик Elemento78';
+
+  @override
+  String get returnSubmitButton => 'Оформить возврат';
+
+  @override
+  String get returnSuccessTitle => 'Возврат оформлен';
+
+  @override
+  String returnSuccessCourierSubtitle(Object amount, Object currency, Object period, Object slot) {
+    return 'Курьер приедет $slot. Вернём $amount $currency на карту в течение $period после проверки.';
+  }
+
+  @override
+  String returnSuccessBoutiqueSubtitle(Object amount, Object currency, Object period) {
+    return 'Ждём вас в бутике. Вернём $amount $currency на карту в течение $period после проверки.';
+  }
+
+  @override
+  String get returnSuccessSlotDefault => 'завтра, 10–14';
+
+  @override
+  String get returnSuccessPeriodDefault => '3–5 дней';
+
+  @override
+  String get returnsEmptyTitle => 'Возвратов нет';
+
+  @override
+  String get returnsEmptySubtitle => 'Оформить возврат можно в деталях доставленного заказа.';
+
+  @override
+  String get reviewHeaderTitle => 'ОТЗЫВ';
+
+  @override
+  String get reviewQuestionTitle => 'Как вам вещь?';
+
+  @override
+  String get reviewFitTitle => 'Как сел размер';
+
+  @override
+  String get reviewFitSmall => 'Маломерит';
+
+  @override
+  String get reviewFitTrue => 'В размер';
+
+  @override
+  String get reviewFitLarge => 'Большемерит';
+
+  @override
+  String get reviewCommentLabel => 'Отзыв, по желанию';
+
+  @override
+  String get reviewCommentHint => 'Расскажите о ткани и посадке';
+
+  @override
+  String get reviewAddPhoto => 'Добавить фото';
+
+  @override
+  String get reviewSubmitButton => 'Отправить отзыв';
+
+  @override
+  String get reviewSuccessTitle => 'Спасибо за отзыв';
+
+  @override
+  String get reviewSuccessSubtitle =>
+      'Опубликуем его после проверки. Он поможет другим выбрать размер.';
+
+  @override
+  String get commonDone => 'Готово';
+
+  @override
+  String get clubHeaderTitle => 'ELEMENTO CLUB';
+
+  @override
+  String clubRemainingSpend(Object amount, Object currency) {
+    return 'Осталось купить на $amount $currency';
+  }
+
+  @override
+  String get clubPrivilegesTitle => 'Ваши привилегии';
+
+  @override
+  String clubPrivilegeCashback(Object percent) {
+    return '$percent % бонусами с покупок';
+  }
+
+  @override
+  String get clubPrivilegeEarlySale => 'Ранний доступ к распродажам';
+
+  @override
+  String get clubBonusHistoryTitle => 'История бонусов';
+
+  @override
+  String get clubBonusHistoryHeaderTitle => 'ИСТОРИЯ БОНУСОВ';
+
+  @override
+  String get clubTiersTitle => 'Уровни клуба';
+
+  @override
+  String get clubTiersHeaderTitle => 'УРОВНИ КЛУБА';
+
+  @override
+  String clubTiersSubtitle(Object period) {
+    return 'Уровень зависит от суммы покупок за $period.';
+  }
+
+  @override
+  String get clubTiersDefaultPeriod => 'год';
+
+  @override
+  String get clubYourTierBadge => 'Ваш уровень';
+
+  @override
+  String clubBonusesExpiring(Object amount, Object date) {
+    return '$amount сгорят $date';
+  }
+
+  @override
+  String get clubHistoryEmptyTitle => 'Бонусов пока нет';
+
+  @override
+  String get clubHistoryEmptySubtitle =>
+      'Начислим их после первой покупки. Ими можно оплатить часть следующей.';
+
+  @override
+  String get profileMyDataTitle => 'МОИ ДАННЫЕ';
+
+  @override
+  String get profileChangePhoneAction => 'Сменить';
+
+  @override
+  String get profilePhoneLoginHint => 'По этому номеру вы входите';
+
+  @override
+  String get profileEmailLabel => 'E-mail';
+
+  @override
+  String get profileEmailErrorInvalid => 'Введите e-mail полностью, например name@mail.kz';
+
+  @override
+  String get profileBirthdayLabel => 'Дата рождения';
+
+  @override
+  String get profileBirthdayHint => 'ДД.ММ.ГГГГ';
+
+  @override
+  String get profileBirthdayBonusHint => 'Поздравим бонусами';
+
+  @override
+  String get profileDataSaved => 'Данные сохранены';
+
+  @override
+  String get profileNewPhoneTitle => 'НОВЫЙ НОМЕР';
+
+  @override
+  String get profileNewPhoneHeading => 'Введите новый номер';
+
+  @override
+  String get profileNewPhoneSubtitle => 'Пришлём на него код в SMS. Заказы и бонусы сохранятся.';
+
+  @override
+  String get profileGetCode => 'Получить код';
+
+  @override
+  String get profileAddressesHeaderTitle => 'АДРЕСА';
+
+  @override
+  String get profileAddressesEmptyTitle => 'Адресов пока нет';
+
+  @override
+  String get profileAddressesEmptySubtitle =>
+      'Добавьте адрес, и он подставится при оформлении заказа.';
+
+  @override
+  String get profileAddAddressButton => 'Добавить адрес';
+
+  @override
+  String get settingsTitle => 'НАСТРОЙКИ';
+
+  @override
+  String get settingsSectionApp => 'Приложение';
+
+  @override
+  String get settingsLanguage => 'Язык';
+
+  @override
+  String get settingsCountryAndCurrency => 'Страна и валюта';
+
+  @override
+  String get settingsCountryKazakhstan => 'Казахстан, ₸';
+
+  @override
+  String get settingsDocuments => 'Документы';
+
+  @override
+  String get settingsSectionAccount => 'Аккаунт';
+
+  @override
+  String get settingsLogout => 'Выйти';
+
+  @override
+  String get settingsDeleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get settingsLanguageSheetTitle => 'Язык приложения';
+
+  @override
+  String get settingsLogoutSheetTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get settingsLogoutSheetSubtitle =>
+      'Заказы и бонусы сохранятся. Чтобы войти снова, понадобится код из SMS.';
+
+  @override
+  String get settingsStayButton => 'Остаться';
+
+  @override
+  String get deleteAccountHeaderTitle => 'УДАЛИТЬ АККАУНТ';
+
+  @override
+  String get deleteAccountTitle => 'Что пропадёт';
+
+  @override
+  String get deleteAccountSubtitle => 'Восстановить аккаунт не получится.';
+
+  @override
+  String deleteAccountLoseBonuses(Object bonuses, Object tier) {
+    return '$bonuses бонусов и уровень $tier';
+  }
+
+  @override
+  String get deleteAccountLoseFavorites => 'Избранное и сохранённые образы';
+
+  @override
+  String get deleteAccountLoseOrders => 'История заказов в приложении';
+
+  @override
+  String get deleteAccountLoseAddresses => 'Адреса и карты';
+
+  @override
+  String get deleteAccountConfirmCheckbox => 'Понимаю, что данные удалятся навсегда';
+
+  @override
   String get saleTitle => 'SALE';
 
   @override
@@ -662,4 +1057,80 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get lookbookTryAi => 'Примерить с ИИ';
+
+  @override
+  String get authPhoneTitle => 'Вход или регистрация';
+
+  @override
+  String get authPhoneSubtitle => 'Введите номер телефона, пришлём код в SMS.';
+
+  @override
+  String get authPhoneLabel => 'Телефон';
+
+  @override
+  String get authPhoneErrorIncomplete => 'Введите номер полностью: +7 ··· ··· ·· ··';
+
+  @override
+  String get authContinue => 'Продолжить';
+
+  @override
+  String get authOtpTitle => 'Код из SMS';
+
+  @override
+  String authOtpSubtitle(Object phone) {
+    return 'Отправили на $phone';
+  }
+
+  @override
+  String get authOtpErrorInvalid => 'Код не подошёл. Проверьте SMS или запросите новый';
+
+  @override
+  String get authConfirm => 'Подтвердить';
+
+  @override
+  String authResendCountdown(Object time) {
+    return 'Отправить код ещё раз через $time';
+  }
+
+  @override
+  String get authResendAction => 'Отправить код ещё раз';
+
+  @override
+  String get authNameTitle => 'Как вас зовут?';
+
+  @override
+  String get authNameSubtitle => 'Этого номера у нас ещё нет. Осталось имя, и аккаунт готов.';
+
+  @override
+  String get authNameLabel => 'Имя';
+
+  @override
+  String get authNameErrorEmpty => 'Введите имя';
+
+  @override
+  String get authConsentPrefix => 'Принимаю ';
+
+  @override
+  String get authConsentTerms => 'Пользовательское соглашение';
+
+  @override
+  String get authConsentAnd => ' и ';
+
+  @override
+  String get authConsentPrivacy => 'Политику конфиденциальности';
+
+  @override
+  String get authConsentSuffix => '';
+
+  @override
+  String get authCreateAccount => 'Создать аккаунт';
+
+  @override
+  String get authTermsTitle => 'Пользовательское соглашение';
+
+  @override
+  String get authPrivacyTitle => 'Политика конфиденциальности';
+
+  @override
+  String get authLegalPlaceholderBody => 'Полный текст документа доступен на сайте elemento78.kz.';
 }

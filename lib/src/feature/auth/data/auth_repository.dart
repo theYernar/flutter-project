@@ -9,7 +9,11 @@ abstract interface class IAuthRepository {
 
   String? get accessToken;
 
+  String? get currentUserName;
+
   Stream<void> get sessionExpired;
+
+  Future<void> saveLocalSession({required String userName});
 
   Future<void> logout();
 
@@ -25,12 +29,16 @@ final class AuthRepository implements IAuthRepository {
   // ignore: unused_field
   final IAuthRemoteDS _remoteDS;
   final StreamController<void> _sessionExpiredController = StreamController<void>.broadcast();
+  String? _currentUserName;
 
   @override
   bool get isAuthenticated => accessToken?.isNotEmpty ?? false;
 
   @override
   String? get accessToken => _readAccessToken();
+
+  @override
+  String? get currentUserName => _currentUserName;
 
   @override
   Stream<void> get sessionExpired => _sessionExpiredController.stream;
@@ -50,7 +58,17 @@ final class AuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<void> logout() => _authDao.session.remove();
+  Future<void> saveLocalSession({required String userName}) async {
+    final trimmedName = userName.trim();
+    _currentUserName = trimmedName.isEmpty ? null : trimmedName;
+    await _saveAccessToken('local_session');
+  }
+
+  @override
+  Future<void> logout() {
+    _currentUserName = null;
+    return _authDao.session.remove();
+  }
 
   @override
   void notifySessionExpired() {

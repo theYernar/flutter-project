@@ -244,6 +244,738 @@ abstract class AppLocalizations {
   /// **'Book a boutique fitting'**
   String get profileBoutiqueFitting;
 
+  /// No description provided for @profileBonusesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'bonuses · first ones arrive after purchase'**
+  String get profileBonusesEmptySubtitle;
+
+  /// No description provided for @profileOrdersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders will appear here'**
+  String get profileOrdersEmptyTitle;
+
+  /// No description provided for @profileGoToCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to catalog'**
+  String get profileGoToCatalog;
+
+  /// No description provided for @profileAddressesAndPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses & payment'**
+  String get profileAddressesAndPayment;
+
+  /// No description provided for @profileReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get profileReturns;
+
+  /// No description provided for @profileGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your profile'**
+  String get profileGuestTitle;
+
+  /// No description provided for @profileGuestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, Elemento Club bonuses, and favorites at your fingertips.'**
+  String get profileGuestSubtitle;
+
+  /// No description provided for @profileGuestSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or register'**
+  String get profileGuestSignInButton;
+
+  /// No description provided for @profileDeliveryAndReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery & returns'**
+  String get profileDeliveryAndReturns;
+
+  /// No description provided for @profileContactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get profileContactUs;
+
+  /// No description provided for @ordersPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MY ORDERS'**
+  String get ordersPageTitle;
+
+  /// No description provided for @ordersTabActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get ordersTabActive;
+
+  /// No description provided for @ordersTabCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get ordersTabCompleted;
+
+  /// No description provided for @ordersNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{number}'**
+  String ordersNumberLabel(Object number);
+
+  /// No description provided for @ordersDetailHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'ORDER #{number}'**
+  String ordersDetailHeader(Object number);
+
+  /// No description provided for @ordersRatePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate purchase'**
+  String get ordersRatePurchase;
+
+  /// No description provided for @ordersEmptyActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active orders'**
+  String get ordersEmptyActiveTitle;
+
+  /// No description provided for @ordersEmptyActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you place an order, you\'ll be able to track your parcel here.'**
+  String get ordersEmptyActiveSubtitle;
+
+  /// No description provided for @ordersEmptyCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed orders'**
+  String get ordersEmptyCompletedTitle;
+
+  /// No description provided for @ordersEmptyCompletedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered and cancelled orders will appear here.'**
+  String get ordersEmptyCompletedSubtitle;
+
+  /// No description provided for @ordersDeliveryCourier.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier delivery'**
+  String get ordersDeliveryCourier;
+
+  /// No description provided for @ordersDeliveryPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Boutique pickup'**
+  String get ordersDeliveryPickup;
+
+  /// No description provided for @ordersRecipientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient: {name}'**
+  String ordersRecipientLabel(Object name);
+
+  /// No description provided for @ordersSummaryItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get ordersSummaryItems;
+
+  /// No description provided for @ordersSummaryDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get ordersSummaryDelivery;
+
+  /// No description provided for @ordersSummaryDeliveryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get ordersSummaryDeliveryFree;
+
+  /// No description provided for @ordersSummaryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get ordersSummaryPayment;
+
+  /// No description provided for @ordersSummaryPaymentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card ···· {last4}'**
+  String ordersSummaryPaymentCard(Object last4);
+
+  /// No description provided for @ordersSummaryTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ordersSummaryTotal;
+
+  /// No description provided for @ordersElectronicReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic receipt'**
+  String get ordersElectronicReceipt;
+
+  /// No description provided for @ordersActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ordersActionCancel;
+
+  /// No description provided for @ordersActionContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get ordersActionContact;
+
+  /// No description provided for @ordersActionReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get ordersActionReturn;
+
+  /// No description provided for @ordersActionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get ordersActionRate;
+
+  /// No description provided for @returnHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RETURN'**
+  String get returnHeaderTitle;
+
+  /// No description provided for @returnsPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RETURNS'**
+  String get returnsPageTitle;
+
+  /// No description provided for @returnWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What to return?'**
+  String get returnWhatTitle;
+
+  /// No description provided for @returnUntilSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Returnable until {date}'**
+  String returnUntilSubtitle(Object date);
+
+  /// No description provided for @returnReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you returning?'**
+  String get returnReasonTitle;
+
+  /// No description provided for @returnReasonSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong size'**
+  String get returnReasonSize;
+
+  /// No description provided for @returnReasonStyleOrColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Style or color didn\'t suit'**
+  String get returnReasonStyleOrColor;
+
+  /// No description provided for @returnReasonDefect.
+  ///
+  /// In en, this message translates to:
+  /// **'Item has a defect'**
+  String get returnReasonDefect;
+
+  /// No description provided for @returnReasonDefectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll ask for a photo'**
+  String get returnReasonDefectHint;
+
+  /// No description provided for @returnReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reason'**
+  String get returnReasonOther;
+
+  /// No description provided for @returnHandoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to hand over'**
+  String get returnHandoffTitle;
+
+  /// No description provided for @returnHandoffCourier.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier pickup'**
+  String get returnHandoffCourier;
+
+  /// No description provided for @returnHandoffBoutique.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring to boutique'**
+  String get returnHandoffBoutique;
+
+  /// No description provided for @returnBoutiqueAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Almaty, Dostyk Ave 134 · Elemento78 Boutique'**
+  String get returnBoutiqueAddress;
+
+  /// No description provided for @returnSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit return'**
+  String get returnSubmitButton;
+
+  /// No description provided for @returnSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return submitted'**
+  String get returnSuccessTitle;
+
+  /// No description provided for @returnSuccessCourierSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier will arrive {slot}. We\'ll refund {amount} {currency} to your card within {period} after inspection.'**
+  String returnSuccessCourierSubtitle(Object amount, Object currency, Object period, Object slot);
+
+  /// No description provided for @returnSuccessBoutiqueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll be waiting at the boutique. We\'ll refund {amount} {currency} to your card within {period} after inspection.'**
+  String returnSuccessBoutiqueSubtitle(Object amount, Object currency, Object period);
+
+  /// No description provided for @returnSuccessSlotDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow, 10–14'**
+  String get returnSuccessSlotDefault;
+
+  /// No description provided for @returnSuccessPeriodDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'3–5 days'**
+  String get returnSuccessPeriodDefault;
+
+  /// No description provided for @returnsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns'**
+  String get returnsEmptyTitle;
+
+  /// No description provided for @returnsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can request a return from a delivered order\'s details.'**
+  String get returnsEmptySubtitle;
+
+  /// No description provided for @reviewHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'REVIEW'**
+  String get reviewHeaderTitle;
+
+  /// No description provided for @reviewQuestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you like it?'**
+  String get reviewQuestionTitle;
+
+  /// No description provided for @reviewFitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How did the size fit'**
+  String get reviewFitTitle;
+
+  /// No description provided for @reviewFitSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs small'**
+  String get reviewFitSmall;
+
+  /// No description provided for @reviewFitTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'True to size'**
+  String get reviewFitTrue;
+
+  /// No description provided for @reviewFitLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs large'**
+  String get reviewFitLarge;
+
+  /// No description provided for @reviewCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Review, optional'**
+  String get reviewCommentLabel;
+
+  /// No description provided for @reviewCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about the fabric and fit'**
+  String get reviewCommentHint;
+
+  /// No description provided for @reviewAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get reviewAddPhoto;
+
+  /// No description provided for @reviewSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit review'**
+  String get reviewSubmitButton;
+
+  /// No description provided for @reviewSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your review'**
+  String get reviewSuccessTitle;
+
+  /// No description provided for @reviewSuccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll publish it after moderation. It will help others choose their size.'**
+  String get reviewSuccessSubtitle;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @clubHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ELEMENTO CLUB'**
+  String get clubHeaderTitle;
+
+  /// No description provided for @clubRemainingSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend {amount} {currency} more'**
+  String clubRemainingSpend(Object amount, Object currency);
+
+  /// No description provided for @clubPrivilegesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privileges'**
+  String get clubPrivilegesTitle;
+
+  /// No description provided for @clubPrivilegeCashback.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% cashback in bonuses'**
+  String clubPrivilegeCashback(Object percent);
+
+  /// No description provided for @clubPrivilegeEarlySale.
+  ///
+  /// In en, this message translates to:
+  /// **'Early access to sales'**
+  String get clubPrivilegeEarlySale;
+
+  /// No description provided for @clubBonusHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus history'**
+  String get clubBonusHistoryTitle;
+
+  /// No description provided for @clubBonusHistoryHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BONUS HISTORY'**
+  String get clubBonusHistoryHeaderTitle;
+
+  /// No description provided for @clubTiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Club tiers'**
+  String get clubTiersTitle;
+
+  /// No description provided for @clubTiersHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CLUB TIERS'**
+  String get clubTiersHeaderTitle;
+
+  /// No description provided for @clubTiersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tier depends on your total purchases over {period}.'**
+  String clubTiersSubtitle(Object period);
+
+  /// No description provided for @clubTiersDefaultPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'a year'**
+  String get clubTiersDefaultPeriod;
+
+  /// No description provided for @clubYourTierBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tier'**
+  String get clubYourTierBadge;
+
+  /// No description provided for @clubBonusesExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} expire on {date}'**
+  String clubBonusesExpiring(Object amount, Object date);
+
+  /// No description provided for @clubHistoryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bonuses yet'**
+  String get clubHistoryEmptyTitle;
+
+  /// No description provided for @clubHistoryEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll credit them after your first purchase. You can use them to pay for part of your next order.'**
+  String get clubHistoryEmptySubtitle;
+
+  /// No description provided for @profileMyDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MY DATA'**
+  String get profileMyDataTitle;
+
+  /// No description provided for @profileChangePhoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get profileChangePhoneAction;
+
+  /// No description provided for @profilePhoneLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You use this number to sign in'**
+  String get profilePhoneLoginHint;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileEmailErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full email address, e.g. name@mail.kz'**
+  String get profileEmailErrorInvalid;
+
+  /// No description provided for @profileBirthdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get profileBirthdayLabel;
+
+  /// No description provided for @profileBirthdayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'DD.MM.YYYY'**
+  String get profileBirthdayHint;
+
+  /// No description provided for @profileBirthdayBonusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send birthday bonuses'**
+  String get profileBirthdayBonusHint;
+
+  /// No description provided for @profileDataSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get profileDataSaved;
+
+  /// No description provided for @profileNewPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW NUMBER'**
+  String get profileNewPhoneTitle;
+
+  /// No description provided for @profileNewPhoneHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new number'**
+  String get profileNewPhoneHeading;
+
+  /// No description provided for @profileNewPhoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send an SMS code to it. Your orders and bonuses will be kept.'**
+  String get profileNewPhoneSubtitle;
+
+  /// No description provided for @profileGetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get code'**
+  String get profileGetCode;
+
+  /// No description provided for @profileAddressesHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ADDRESSES'**
+  String get profileAddressesHeaderTitle;
+
+  /// No description provided for @profileAddressesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No addresses yet'**
+  String get profileAddressesEmptyTitle;
+
+  /// No description provided for @profileAddressesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an address and it will be prefilled at checkout.'**
+  String get profileAddressesEmptySubtitle;
+
+  /// No description provided for @profileAddAddressButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get profileAddAddressButton;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SETTINGS'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsSectionApp;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsCountryAndCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Country & currency'**
+  String get settingsCountryAndCurrency;
+
+  /// No description provided for @settingsCountryKazakhstan.
+  ///
+  /// In en, this message translates to:
+  /// **'Kazakhstan, ₸'**
+  String get settingsCountryKazakhstan;
+
+  /// No description provided for @settingsDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get settingsDocuments;
+
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get settingsLogout;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsLanguageSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get settingsLanguageSheetTitle;
+
+  /// No description provided for @settingsLogoutSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of account?'**
+  String get settingsLogoutSheetTitle;
+
+  /// No description provided for @settingsLogoutSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders and bonuses will be saved. You\'ll need an SMS code to sign back in.'**
+  String get settingsLogoutSheetSubtitle;
+
+  /// No description provided for @settingsStayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get settingsStayButton;
+
+  /// No description provided for @deleteAccountHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE ACCOUNT'**
+  String get deleteAccountHeaderTitle;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What will be lost'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to restore your account.'**
+  String get deleteAccountSubtitle;
+
+  /// No description provided for @deleteAccountLoseBonuses.
+  ///
+  /// In en, this message translates to:
+  /// **'{bonuses} bonuses and {tier} tier'**
+  String deleteAccountLoseBonuses(Object bonuses, Object tier);
+
+  /// No description provided for @deleteAccountLoseFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites and saved looks'**
+  String get deleteAccountLoseFavorites;
+
+  /// No description provided for @deleteAccountLoseOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Order history in the app'**
+  String get deleteAccountLoseOrders;
+
+  /// No description provided for @deleteAccountLoseAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses and cards'**
+  String get deleteAccountLoseAddresses;
+
+  /// No description provided for @deleteAccountConfirmCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand my data will be deleted permanently'**
+  String get deleteAccountConfirmCheckbox;
+
   /// No description provided for @saleTitle.
   ///
   /// In en, this message translates to:
@@ -1281,6 +2013,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try on with AI'**
   String get lookbookTryAi;
+
+  /// No description provided for @authPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or register'**
+  String get authPhoneTitle;
+
+  /// No description provided for @authPhoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number, we\'ll send an SMS code.'**
+  String get authPhoneSubtitle;
+
+  /// No description provided for @authPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get authPhoneLabel;
+
+  /// No description provided for @authPhoneErrorIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full number: +7 ··· ··· ·· ··'**
+  String get authPhoneErrorIncomplete;
+
+  /// No description provided for @authContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authContinue;
+
+  /// No description provided for @authOtpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS code'**
+  String get authOtpTitle;
+
+  /// No description provided for @authOtpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {phone}'**
+  String authOtpSubtitle(Object phone);
+
+  /// No description provided for @authOtpErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid code. Check your SMS or request a new one'**
+  String get authOtpErrorInvalid;
+
+  /// No description provided for @authConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get authConfirm;
+
+  /// No description provided for @authResendCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {time}'**
+  String authResendCountdown(Object time);
+
+  /// No description provided for @authResendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get authResendAction;
+
+  /// No description provided for @authNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your name?'**
+  String get authNameTitle;
+
+  /// No description provided for @authNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t have this number yet. Just add your name and your account is ready.'**
+  String get authNameSubtitle;
+
+  /// No description provided for @authNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get authNameLabel;
+
+  /// No description provided for @authNameErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get authNameErrorEmpty;
+
+  /// No description provided for @authConsentPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the '**
+  String get authConsentPrefix;
+
+  /// No description provided for @authConsentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'User Agreement'**
+  String get authConsentTerms;
+
+  /// No description provided for @authConsentAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get authConsentAnd;
+
+  /// No description provided for @authConsentPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authConsentPrivacy;
+
+  /// No description provided for @authConsentSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get authConsentSuffix;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authCreateAccount;
+
+  /// No description provided for @authTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User Agreement'**
+  String get authTermsTitle;
+
+  /// No description provided for @authPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyTitle;
+
+  /// No description provided for @authLegalPlaceholderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The full document text is available at elemento78.kz.'**
+  String get authLegalPlaceholderBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

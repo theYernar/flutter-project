@@ -7,30 +7,30 @@ part 'photoshoot_cubit.freezed.dart';
 
 class PhotoshootCubit extends Cubit<PhotoshootState> {
   PhotoshootCubit({required this._repository, required this._shootId})
-    : super(const PhotoshootState());
+    : super(const PhotoshootState.initial());
 
   final IHomeRepository _repository;
   final String _shootId;
 
   Future<void> loadPhotoshoot() async {
-    emit(state.copyWith(isLoading: true, failureMessage: null));
+    if (state is _Loading) return;
+    emit(const PhotoshootState.loading());
 
     try {
       final data = await _repository.getPhotoshootDetail(_shootId);
       if (isClosed) return;
-      emit(state.copyWith(isLoading: false, data: data));
+      emit(PhotoshootState.success(data: data));
     } on Object catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(isLoading: false, failureMessage: errorMessageOf(error)));
+      emit(PhotoshootState.failure(message: errorMessageOf(error)));
     }
   }
 }
 
 @freezed
 sealed class PhotoshootState with _$PhotoshootState {
-  const factory PhotoshootState({
-    Map<String, dynamic>? data,
-    @Default(false) bool isLoading,
-    String? failureMessage,
-  }) = _PhotoshootState;
+  const factory PhotoshootState.initial() = _Initial;
+  const factory PhotoshootState.loading() = _Loading;
+  const factory PhotoshootState.success({required Map<String, dynamic> data}) = _Success;
+  const factory PhotoshootState.failure({required String message}) = _Failure;
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/bouncy_button.dart';
@@ -102,11 +103,7 @@ class CheckoutBottomBar extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
+                      ? const CupertinoActivityIndicator(color: Colors.white)
                       : Text(
                           l10n.checkoutPayButton,
                           style: TextStyle(

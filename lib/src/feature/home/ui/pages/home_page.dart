@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -168,8 +169,7 @@ class _HomePageContentState extends State<_HomePageContent> {
                       message: message,
                       onRetry: () => context.read<HomeCubit>().loadHome(),
                     ),
-                    orElse: () =>
-                        const Center(child: CircularProgressIndicator(color: AppColors.brandBrown)),
+                    orElse: () => const Center(child: CupertinoActivityIndicator()),
                   );
                 }
 
@@ -199,12 +199,16 @@ class _HomePageContentState extends State<_HomePageContent> {
                             context.read<HomeCubit>().selectCategory(categoryId);
                           },
                           onTagTap: (tag) {
-                            final id = switch (tag.toLowerCase()) {
-                              'платья' => 'dresses',
-                              'жакеты' => 'jackets',
-                              'трикотаж' => 'knitwear',
-                              _ => 'new',
-                            };
+                            final tagSlugs = hero['tag_slugs'] as Map<dynamic, dynamic>?;
+                            final mappedSlug = tagSlugs?[tag] as String?;
+                            final id =
+                                mappedSlug ??
+                                switch (tag.toLowerCase()) {
+                                  'платья' => 'demo-dresses',
+                                  'жакеты' => 'demo-jackets',
+                                  'трикотаж' => 'demo-knitwear',
+                                  _ => 'new',
+                                };
                             context.router.push(
                               CatalogCategoryRoute(
                                 categoryId: id,

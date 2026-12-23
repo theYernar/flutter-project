@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/constant/localization/localization.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
+import 'package:sartoria/src/feature/app/bloc/locale_cubit.dart';
 import 'package:sartoria/src/feature/app/presentation/widgets/app_router_builder.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 
@@ -23,23 +24,27 @@ class MaterialContext extends StatelessWidget {
             router.replaceAll([const LauncherRoute()]);
           }
         },
-        child: MaterialApp.router(
-          title: 'Sartoria',
-          locale: const Locale('ru'),
-          onGenerateTitle: (context) => 'Sartoria',
-          routerConfig: routerConfig,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          localizationsDelegates: Localization.localizationDelegates,
-          supportedLocales: Localization.supportedLocales,
-          builder: (context, child) {
-            final currentChild = GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: child ?? const SizedBox.shrink(),
-            );
+        child: BlocBuilder<LocaleCubit, Locale>(
+          builder: (context, locale) {
+            return MaterialApp.router(
+              title: 'Sartoria',
+              locale: locale,
+              onGenerateTitle: (context) => 'Sartoria',
+              routerConfig: routerConfig,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              localizationsDelegates: Localization.localizationDelegates,
+              supportedLocales: Localization.supportedLocales,
+              builder: (context, child) {
+                final currentChild = GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  child: child ?? const SizedBox.shrink(),
+                );
 
-            return currentChild;
+                return currentChild;
+              },
+            );
           },
         ),
       ),

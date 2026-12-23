@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,11 +65,7 @@ class _SelectionPageContent extends StatelessWidget {
                         onRetakeTap: cubit.resetToOnboarding,
                       ),
                       if (!state.hasLoaded && state.isLoading)
-                        const Expanded(
-                          child: Center(
-                            child: CircularProgressIndicator(color: AppColors.brandBrown),
-                          ),
-                        )
+                        const Expanded(child: Center(child: CupertinoActivityIndicator()))
                       else if (!state.hasLoaded && state.failureMessage != null)
                         Expanded(
                           child: _SelectionFailureView(

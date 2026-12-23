@@ -86,6 +86,405 @@ class AppLocalizationsKk extends AppLocalizations {
   String get profileBoutiqueFitting => 'Бутикте өлшеп көруге жазылу';
 
   @override
+  String get profileBonusesEmptySubtitle => 'бонус · алғашқылары сатып алғаннан кейін түседі';
+
+  @override
+  String get profileOrdersEmptyTitle => 'Тапсырыстарыңыз осында көрінеді';
+
+  @override
+  String get profileGoToCatalog => 'Каталогқа өту';
+
+  @override
+  String get profileAddressesAndPayment => 'Мекенжайлар мен төлем';
+
+  @override
+  String get profileReturns => 'Қайтарулар';
+
+  @override
+  String get profileGuestTitle => 'Профильге кіріңіз';
+
+  @override
+  String get profileGuestSubtitle =>
+      'Тапсырыстар, Elemento Club бонустары және таңдаулылар әрқашан қолыңызда.';
+
+  @override
+  String get profileGuestSignInButton => 'Кіру немесе тіркелу';
+
+  @override
+  String get profileDeliveryAndReturns => 'Жеткізу және қайтару';
+
+  @override
+  String get profileContactUs => 'Бізбен байланысу';
+
+  @override
+  String get ordersPageTitle => 'МЕНІҢ ТАПСЫРЫСТАРЫМ';
+
+  @override
+  String get ordersTabActive => 'Белсенді';
+
+  @override
+  String get ordersTabCompleted => 'Аяқталған';
+
+  @override
+  String ordersNumberLabel(Object number) {
+    return '№ $number тапсырыс';
+  }
+
+  @override
+  String ordersDetailHeader(Object number) {
+    return '№ $number ТАПСЫРЫС';
+  }
+
+  @override
+  String get ordersRatePurchase => 'Сатып алуды бағалау';
+
+  @override
+  String get ordersEmptyActiveTitle => 'Белсенді тапсырыстар жоқ';
+
+  @override
+  String get ordersEmptyActiveSubtitle =>
+      'Бірдеңе тапсырыс бергенде, сәлемдеменің қайда екенін осы жерден көресіз.';
+
+  @override
+  String get ordersEmptyCompletedTitle => 'Аяқталған тапсырыстар жоқ';
+
+  @override
+  String get ordersEmptyCompletedSubtitle =>
+      'Жеткізілген және болдырылмаған тапсырыстар осында көрінеді.';
+
+  @override
+  String get ordersDeliveryCourier => 'Курьермен жеткізу';
+
+  @override
+  String get ordersDeliveryPickup => 'Өзі алып кету';
+
+  @override
+  String ordersRecipientLabel(Object name) {
+    return 'Алушы: $name';
+  }
+
+  @override
+  String get ordersSummaryItems => 'Тауарлар';
+
+  @override
+  String get ordersSummaryDelivery => 'Жеткізу';
+
+  @override
+  String get ordersSummaryDeliveryFree => 'Тегін';
+
+  @override
+  String get ordersSummaryPayment => 'Төлем';
+
+  @override
+  String ordersSummaryPaymentCard(Object last4) {
+    return 'Карта ···· $last4';
+  }
+
+  @override
+  String get ordersSummaryTotal => 'Барлығы';
+
+  @override
+  String get ordersElectronicReceipt => 'Электронды чек';
+
+  @override
+  String get ordersActionCancel => 'Болдырмау';
+
+  @override
+  String get ordersActionContact => 'Байланысу';
+
+  @override
+  String get ordersActionReturn => 'Қайтару';
+
+  @override
+  String get ordersActionRate => 'Бағалау';
+
+  @override
+  String get returnHeaderTitle => 'ҚАЙТАРУ';
+
+  @override
+  String get returnsPageTitle => 'ҚАЙТАРУЛАР';
+
+  @override
+  String get returnWhatTitle => 'Нені қайтару керек?';
+
+  @override
+  String returnUntilSubtitle(Object date) {
+    return '$date дейін қайтаруға болады';
+  }
+
+  @override
+  String get returnReasonTitle => 'Неліктен қайтарасыз?';
+
+  @override
+  String get returnReasonSize => 'Өлшемі сәйкес келмеді';
+
+  @override
+  String get returnReasonStyleOrColor => 'Пішімі немесе түсі ұнамады';
+
+  @override
+  String get returnReasonDefect => 'Ақау бар';
+
+  @override
+  String get returnReasonDefectHint => 'Фото сұраймыз';
+
+  @override
+  String get returnReasonOther => 'Басқа себеп';
+
+  @override
+  String get returnHandoffTitle => 'Қалай тапсырасыз';
+
+  @override
+  String get returnHandoffCourier => 'Курьер алып кетеді';
+
+  @override
+  String get returnHandoffBoutique => 'Бутикке өзім әкелемін';
+
+  @override
+  String get returnBoutiqueAddress => 'Алматы, Достық даңғ., 134 · Elemento78 бутигі';
+
+  @override
+  String get returnSubmitButton => 'Қайтаруды рәсімдеу';
+
+  @override
+  String get returnSuccessTitle => 'Қайтару рәсімделді';
+
+  @override
+  String returnSuccessCourierSubtitle(Object amount, Object currency, Object period, Object slot) {
+    return 'Курьер $slot келеді. Тексеруден кейін $period ішінде $amount $currency картаңызға қайтарамыз.';
+  }
+
+  @override
+  String returnSuccessBoutiqueSubtitle(Object amount, Object currency, Object period) {
+    return 'Бутикте күтеміз. Тексеруден кейін $period ішінде $amount $currency картаңызға қайтарамыз.';
+  }
+
+  @override
+  String get returnSuccessSlotDefault => 'ертең, 10–14';
+
+  @override
+  String get returnSuccessPeriodDefault => '3–5 күн';
+
+  @override
+  String get returnsEmptyTitle => 'Қайтарулар жоқ';
+
+  @override
+  String get returnsEmptySubtitle =>
+      'Қайтаруды жеткізілген тапсырыстың мәліметтерінде рәсімдеуге болады.';
+
+  @override
+  String get reviewHeaderTitle => 'ПІКІР';
+
+  @override
+  String get reviewQuestionTitle => 'Бұйым қалай болды?';
+
+  @override
+  String get reviewFitTitle => 'Өлшемі қалай отырды';
+
+  @override
+  String get reviewFitSmall => 'Кішілеу';
+
+  @override
+  String get reviewFitTrue => 'Дәл өлшем';
+
+  @override
+  String get reviewFitLarge => 'Үлкендеу';
+
+  @override
+  String get reviewCommentLabel => 'Пікір, қалауыңызша';
+
+  @override
+  String get reviewCommentHint => 'Матасы мен отырысы туралы жазыңыз';
+
+  @override
+  String get reviewAddPhoto => 'Фото қосу';
+
+  @override
+  String get reviewSubmitButton => 'Пікір жіберу';
+
+  @override
+  String get reviewSuccessTitle => 'Пікіріңізге рақмет';
+
+  @override
+  String get reviewSuccessSubtitle =>
+      'Тексеруден кейін жариялаймыз. Ол басқаларға өлшем таңдауға көмектеседі.';
+
+  @override
+  String get commonDone => 'Дайын';
+
+  @override
+  String get clubHeaderTitle => 'ELEMENTO CLUB';
+
+  @override
+  String clubRemainingSpend(Object amount, Object currency) {
+    return '$amount $currency сатып алу қалды';
+  }
+
+  @override
+  String get clubPrivilegesTitle => 'Сіздің артықшылықтарыңыз';
+
+  @override
+  String clubPrivilegeCashback(Object percent) {
+    return 'Сатып алулардан $percent % бонус';
+  }
+
+  @override
+  String get clubPrivilegeEarlySale => 'Жеңілдіктерге ерте қолжетімділік';
+
+  @override
+  String get clubBonusHistoryTitle => 'Бонустар тарихы';
+
+  @override
+  String get clubBonusHistoryHeaderTitle => 'БОНУСТАР ТАРИХЫ';
+
+  @override
+  String get clubTiersTitle => 'Клуб деңгейлері';
+
+  @override
+  String get clubTiersHeaderTitle => 'КЛУБ ДЕҢГЕЙЛЕРІ';
+
+  @override
+  String clubTiersSubtitle(Object period) {
+    return 'Деңгей $period ішіндегі сатып алу сомасына байланысты.';
+  }
+
+  @override
+  String get clubTiersDefaultPeriod => 'жыл';
+
+  @override
+  String get clubYourTierBadge => 'Сіздің деңгейіңіз';
+
+  @override
+  String clubBonusesExpiring(Object amount, Object date) {
+    return '$amount бонус $date күйіп кетеді';
+  }
+
+  @override
+  String get clubHistoryEmptyTitle => 'Бонустар әзірге жоқ';
+
+  @override
+  String get clubHistoryEmptySubtitle =>
+      'Алғашқы сатып алудан кейін есептеледі. Олармен келесі тапсырыстың бір бөлігін төлеуге болады.';
+
+  @override
+  String get profileMyDataTitle => 'МЕНІҢ ДЕРЕКТЕРІМ';
+
+  @override
+  String get profileChangePhoneAction => 'Өзгерту';
+
+  @override
+  String get profilePhoneLoginHint => 'Осы нөмірмен кіресіз';
+
+  @override
+  String get profileEmailLabel => 'E-mail';
+
+  @override
+  String get profileEmailErrorInvalid => 'Толық e-mail енгізіңіз, мысалы name@mail.kz';
+
+  @override
+  String get profileBirthdayLabel => 'Туған күні';
+
+  @override
+  String get profileBirthdayHint => 'КК.АА.ЖЖЖЖ';
+
+  @override
+  String get profileBirthdayBonusHint => 'Туған күніңізге бонус сыйлаймыз';
+
+  @override
+  String get profileDataSaved => 'Деректер сақталды';
+
+  @override
+  String get profileNewPhoneTitle => 'ЖАҢА НӨМІР';
+
+  @override
+  String get profileNewPhoneHeading => 'Жаңа нөмірді енгізіңіз';
+
+  @override
+  String get profileNewPhoneSubtitle =>
+      'Оған SMS арқылы код жібереміз. Тапсырыстар мен бонустар сақталады.';
+
+  @override
+  String get profileGetCode => 'Код алу';
+
+  @override
+  String get profileAddressesHeaderTitle => 'МЕКЕНЖАЙЛАР';
+
+  @override
+  String get profileAddressesEmptyTitle => 'Мекенжайлар әзірге жоқ';
+
+  @override
+  String get profileAddressesEmptySubtitle =>
+      'Мекенжай қосыңыз, ол тапсырыс рәсімдеуде автоматты түрде қойылады.';
+
+  @override
+  String get profileAddAddressButton => 'Мекенжай қосу';
+
+  @override
+  String get settingsTitle => 'БАПТАУЛАР';
+
+  @override
+  String get settingsSectionApp => 'Қосымша';
+
+  @override
+  String get settingsLanguage => 'Тіл';
+
+  @override
+  String get settingsCountryAndCurrency => 'Ел және валюта';
+
+  @override
+  String get settingsCountryKazakhstan => 'Қазақстан, ₸';
+
+  @override
+  String get settingsDocuments => 'Құжаттар';
+
+  @override
+  String get settingsSectionAccount => 'Аккаунт';
+
+  @override
+  String get settingsLogout => 'Шығу';
+
+  @override
+  String get settingsDeleteAccount => 'Аккаунтты жою';
+
+  @override
+  String get settingsLanguageSheetTitle => 'Қосымша тілі';
+
+  @override
+  String get settingsLogoutSheetTitle => 'Аккаунттан шығу керек пе?';
+
+  @override
+  String get settingsLogoutSheetSubtitle =>
+      'Тапсырыстар мен бонустар сақталады. Қайта кіру үшін SMS коды қажет болады.';
+
+  @override
+  String get settingsStayButton => 'Қалу';
+
+  @override
+  String get deleteAccountHeaderTitle => 'АККАУНТТЫ ЖОЮ';
+
+  @override
+  String get deleteAccountTitle => 'Не жоғалады';
+
+  @override
+  String get deleteAccountSubtitle => 'Аккаунтты қалпына келтіру мүмкін болмайды.';
+
+  @override
+  String deleteAccountLoseBonuses(Object bonuses, Object tier) {
+    return '$bonuses бонус және $tier деңгейі';
+  }
+
+  @override
+  String get deleteAccountLoseFavorites => 'Таңдаулылар мен сақталған образдар';
+
+  @override
+  String get deleteAccountLoseOrders => 'Қосымшадағы тапсырыстар тарихы';
+
+  @override
+  String get deleteAccountLoseAddresses => 'Мекенжайлар мен карталар';
+
+  @override
+  String get deleteAccountConfirmCheckbox => 'Деректердің біржола жойылатынын түсінемін';
+
+  @override
   String get saleTitle => 'SALE';
 
   @override
@@ -662,4 +1061,80 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get lookbookTryAi => 'ЖИ-мен киіп көру';
+
+  @override
+  String get authPhoneTitle => 'Кіру немесе тіркелу';
+
+  @override
+  String get authPhoneSubtitle => 'Телефон нөміріңізді енгізіңіз, SMS арқылы код жібереміз.';
+
+  @override
+  String get authPhoneLabel => 'Телефон';
+
+  @override
+  String get authPhoneErrorIncomplete => 'Нөмірді толық енгізіңіз: +7 ··· ··· ·· ··';
+
+  @override
+  String get authContinue => 'Жалғастыру';
+
+  @override
+  String get authOtpTitle => 'SMS коды';
+
+  @override
+  String authOtpSubtitle(Object phone) {
+    return '$phone нөміріне жібердік';
+  }
+
+  @override
+  String get authOtpErrorInvalid => 'Код сәйкес келмеді. SMS-ті тексеріңіз немесе жаңасын сұраңыз';
+
+  @override
+  String get authConfirm => 'Растау';
+
+  @override
+  String authResendCountdown(Object time) {
+    return 'Кодты $time кейін қайта жіберу';
+  }
+
+  @override
+  String get authResendAction => 'Кодты қайта жіберу';
+
+  @override
+  String get authNameTitle => 'Есіміңіз кім?';
+
+  @override
+  String get authNameSubtitle => 'Бұл нөмір бізде әлі жоқ. Есіміңізді енгізсеңіз, аккаунт дайын.';
+
+  @override
+  String get authNameLabel => 'Есіміңіз';
+
+  @override
+  String get authNameErrorEmpty => 'Есіміңізді енгізіңіз';
+
+  @override
+  String get authConsentPrefix => 'Мен ';
+
+  @override
+  String get authConsentTerms => 'Пайдаланушы келісімін';
+
+  @override
+  String get authConsentAnd => ' және ';
+
+  @override
+  String get authConsentPrivacy => 'Құпиялылық саясатын';
+
+  @override
+  String get authConsentSuffix => ' қабылдаймын';
+
+  @override
+  String get authCreateAccount => 'Аккаунт жасау';
+
+  @override
+  String get authTermsTitle => 'Пайдаланушы келісімі';
+
+  @override
+  String get authPrivacyTitle => 'Құпиялылық саясаты';
+
+  @override
+  String get authLegalPlaceholderBody => 'Құжаттың толық мәтіні elemento78.kz сайтында қолжетімді.';
 }

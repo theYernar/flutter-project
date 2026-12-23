@@ -14,7 +14,7 @@ class MainBottomBar extends StatelessWidget {
   final TabsRouter tabsRouter;
   final int cartItemCount;
 
-  static const double _centerButtonOverflow = 16;
+  static const double _centerButtonOverflow = 14;
   static const BorderRadius _barBorderRadius = BorderRadius.vertical(top: Radius.circular(26));
 
   @override
@@ -39,8 +39,8 @@ class MainBottomBar extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: 14,
-                    bottom: context.viewPadding.bottom + 12,
+                    top: 10,
+                    bottom: context.viewPadding.bottom > 0 ? context.viewPadding.bottom - 6 : 12,
                     left: 12,
                     right: 12,
                   ),

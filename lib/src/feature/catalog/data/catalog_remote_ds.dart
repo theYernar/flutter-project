@@ -1,51 +1,89 @@
 import 'package:sartoria/src/core/rest_client/rest_client.dart';
-import 'package:sartoria/src/feature/catalog/data/catalog_mock_data.dart';
+import 'package:sartoria/src/feature/catalog/model/catalog_dto.dart';
+import 'package:sartoria/src/feature/home/model/editorial_dto.dart';
+import 'package:sartoria/src/feature/product/model/product_dto.dart';
 
 abstract interface class ICatalogRemoteDS {
-  Future<Map<String, dynamic>> getCatalogData({String section = 'women'});
+  Future<List<AudienceDTO>> getAudiences();
 
-  Future<Map<String, dynamic>> getCategoryProducts({
-    required String categoryId,
-    String section = 'women',
-    String subFilter = 'all',
+  Future<List<CategoryDTO>> getCategories();
+
+  Future<PaginatedProductsDTO> getProducts({
+    int page = 1,
+    String? audience,
+    String? category,
+    String? query,
+    String? size,
+    String? color,
+    int? minPrice,
+    int? maxPrice,
+    bool? saleOnly,
+    String? sort,
   });
+
+  Future<PaginatedEditorialsDTO> getEditorials({int page = 1});
 }
 
 final class CatalogRemoteDSImpl implements ICatalogRemoteDS {
   const CatalogRemoteDSImpl({required this._restClient});
 
-  // ignore: unused_field
   final IRestClient _restClient;
 
   @override
-  Future<Map<String, dynamic>> getCatalogData({String section = 'women'}) async {
-    // TODO: Replace mock response with `_restClient.get('/api/catalog', queryParams: {'section': section})`.
-    return catalogMockDataBySection[section] ?? catalogMockDataBySection['women']!;
+  Future<List<AudienceDTO>> getAudiences() async {
+    final response = await _restClient.get('/api/v1/audiences');
+    final list = response['data'] as List<dynamic>? ?? const [];
+    return list.whereType<Map<String, dynamic>>().map(AudienceDTO.fromJson).toList();
   }
 
   @override
-  Future<Map<String, dynamic>> getCategoryProducts({
-    required String categoryId,
-    String section = 'women',
-    String subFilter = 'all',
+  Future<List<CategoryDTO>> getCategories() async {
+    final response = await _restClient.get('/api/v1/categories');
+    final list = response['data'] as List<dynamic>? ?? const [];
+    return list.whereType<Map<String, dynamic>>().map(CategoryDTO.fromJson).toList();
+  }
+
+  @override
+  Future<PaginatedProductsDTO> getProducts({
+    int page = 1,
+    String? audience,
+    String? category,
+    String? query,
+    String? size,
+    String? color,
+    int? minPrice,
+    int? maxPrice,
+    bool? saleOnly,
+    String? sort,
   }) async {
-    // TODO: Replace mock response with `_restClient.get('/api/catalog/$categoryId/products', queryParams: {'section': section, 'filter': subFilter})`.
-    final source =
-        catalogCategoryMockDataById[categoryId] ?? catalogCategoryMockDataById['dresses']!;
-    final allProducts = (source['products'] as List<dynamic>? ?? const [])
-        .whereType<Map<String, dynamic>>();
-
-    final filtered = subFilter == 'all'
-        ? allProducts.toList()
-        : allProducts.where((item) => item['sub_filter'] == subFilter).toList();
-
-    return {
-      'total_count': subFilter == 'all'
-          ? (source['total_count'] ?? filtered.length)
-          : filtered.length,
-      'sub_filters': source['sub_filters'],
-      'editorial_banner': subFilter == 'all' ? source['editorial_banner'] : null,
-      'products': filtered,
+    final queryParams = <String, Object?>{
+      'page': page,
+      if (audience != null && audience.isNotEmpty) 'audience': audience,
+      if (category != null && category.isNotEmpty) 'category': category,
+      if (query != null && query.isNotEmpty) 'q': query,
+      if (size != null && size.isNotEmpty) 'size': size,
+      if (color != null && color.isNotEmpty) 'color': color,
+      'min_price': ?minPrice,
+      'max_price': ?maxPrice,
+      if (saleOnly == true) 'sale': 1,
+      if (sort != null && sort.isNotEmpty && sort != 'recommended') 'sort': sort,
     };
+
+    final response = await _restClient.get(
+      '/api/v1/products',
+      queryParams: queryParams,
+      returnFullData: true,
+    );
+    return PaginatedProductsDTO.fromJson(response);
+  }
+
+  @override
+  Future<PaginatedEditorialsDTO> getEditorials({int page = 1}) async {
+    final response = await _restClient.get(
+      '/api/v1/editorials',
+      queryParams: {'page': page},
+      returnFullData: true,
+    );
+    return PaginatedEditorialsDTO.fromJson(response);
   }
 }

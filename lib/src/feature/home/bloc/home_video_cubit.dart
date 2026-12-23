@@ -13,6 +13,7 @@ class HomeVideoCubit extends Cubit<HomeVideoState> {
   final String _videoId;
 
   Future<void> loadVideo() async {
+    if (state.isLoading) return;
     emit(state.copyWith(isLoading: true, failureMessage: null));
 
     try {

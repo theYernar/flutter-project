@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,15 +16,25 @@ import 'package:sartoria/src/feature/home/ui/widgets/home_sale_product_card.dart
 import 'package:sartoria/src/feature/home/ui/widgets/home_search_category_tabs.dart';
 
 @RoutePage()
-class HomeSalePage extends StatelessWidget {
+class HomeSalePage extends StatelessWidget implements AutoRouteWrapper {
   const HomeSalePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => HomeSaleCubit(repository: context.repository.homeRepository)..loadSale(),
-      child: const _HomeSaleContent(),
+  Widget wrappedRoute(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              HomeSaleCubit(repository: context.repository.homeRepository)..loadSale(),
+        ),
+      ],
+      child: this,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const _HomeSaleContent();
   }
 }
 
@@ -60,9 +71,7 @@ class _HomeSaleContent extends StatelessWidget {
                           message: message,
                           onRetry: () => context.read<HomeSaleCubit>().loadSale(),
                         ),
-                        orElse: () => const Center(
-                          child: CircularProgressIndicator(color: AppColors.brandBrown),
-                        ),
+                        orElse: () => const Center(child: CupertinoActivityIndicator()),
                       );
                     }
 

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,19 +14,28 @@ import 'package:sartoria/src/feature/home/ui/widgets/home_video_side_actions.dar
 import 'package:sartoria/src/feature/home/ui/widgets/home_video_top_bar.dart';
 
 @RoutePage()
-class HomeVideoPage extends StatelessWidget {
+class HomeVideoPage extends StatelessWidget implements AutoRouteWrapper {
   const HomeVideoPage({required this.videoId, super.key});
 
   final String videoId;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          HomeVideoCubit(repository: context.repository.homeRepository, videoId: videoId)
-            ..loadVideo(),
-      child: const _HomeVideoPageContent(),
+  Widget wrappedRoute(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              HomeVideoCubit(repository: context.repository.homeRepository, videoId: videoId)
+                ..loadVideo(),
+        ),
+      ],
+      child: this,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const _HomeVideoPageContent();
   }
 }
 
@@ -105,7 +115,7 @@ class _HomeVideoPageContentState extends State<_HomeVideoPageContent>
                   onRetry: () => context.read<HomeVideoCubit>().loadVideo(),
                 );
               }
-              return const Center(child: CircularProgressIndicator(color: Colors.white));
+              return const Center(child: CupertinoActivityIndicator(color: Colors.white));
             }
 
             final cubit = context.read<HomeVideoCubit>();

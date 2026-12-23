@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 import 'package:sartoria/src/feature/product/bloc/product_detail_cubit.dart';
+import 'package:sartoria/src/feature/product/ui/widgets/info_page_sheet.dart';
 import 'package:sartoria/src/feature/product/ui/widgets/product_added_to_cart_sheet.dart';
 import 'package:sartoria/src/feature/product/ui/widgets/product_expanded_bars.dart';
 import 'package:sartoria/src/feature/product/ui/widgets/product_expanded_details.dart';
@@ -14,20 +16,29 @@ import 'package:sartoria/src/feature/product/ui/widgets/product_gallery_header.d
 import 'package:sartoria/src/feature/product/ui/widgets/product_summary_section.dart';
 
 @RoutePage()
-class ProductDetailPage extends StatelessWidget {
+class ProductDetailPage extends StatelessWidget implements AutoRouteWrapper {
   const ProductDetailPage({required this.productId, this.initialProduct, super.key});
 
   final String productId;
   final Map<String, dynamic>? initialProduct;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          ProductDetailCubit(repository: context.repository.productRepository)
-            ..loadProduct(productId: productId, initialProduct: initialProduct),
-      child: _ProductDetailContent(productId: productId, initialProduct: initialProduct),
+  Widget wrappedRoute(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              ProductDetailCubit(repository: context.repository.productRepository)
+                ..loadProduct(productId: productId, initialProduct: initialProduct),
+        ),
+      ],
+      child: this,
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _ProductDetailContent(productId: productId, initialProduct: initialProduct);
   }
 }
 
@@ -95,7 +106,7 @@ class _ProductDetailContent extends StatelessWidget {
                   ),
                 );
               }
-              return const Center(child: CircularProgressIndicator(color: AppColors.brandBrown));
+              return const Center(child: CupertinoActivityIndicator());
             }
 
             final images = (data['images'] as List<dynamic>? ?? const []).map((e) => '$e').toList();
@@ -109,6 +120,7 @@ class _ProductDetailContent extends StatelessWidget {
                   physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                   slivers: [
                     ProductGalleryHeader(
+                      heroTagPrefix: 'product_$productId',
                       images: images,
                       title: shortTitle,
                       expandedHeight: expandedHeight,
@@ -131,7 +143,11 @@ class _ProductDetailContent extends StatelessWidget {
                                   context.read<ProductDetailCubit>().selectColor(colorId),
                               onSizeSelected: (size) =>
                                   context.read<ProductDetailCubit>().selectSize(size),
-                              onSizeGuideTap: () {},
+                              onSizeGuideTap: () => InfoPageSheet.show(
+                                context,
+                                slug: 'size-guide',
+                                fallbackTitle: context.localized.productSizeGuide,
+                              ),
                               onTryAiTap: () {},
                             ),
                             const Gap(8),

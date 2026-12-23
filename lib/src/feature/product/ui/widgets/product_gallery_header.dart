@@ -3,11 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:sartoria/src/core/constant/generated/assets.gen.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/bouncy_button.dart';
 import 'package:sartoria/src/core/presentation/widgets/media/app_media_image.dart';
+import 'package:sartoria/src/core/presentation/widgets/media/full_screen_image_viewer.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 
 class ProductGalleryHeader extends StatefulWidget {
   const ProductGalleryHeader({
+    required this.heroTagPrefix,
     required this.images,
     required this.title,
     required this.expandedHeight,
@@ -18,6 +20,7 @@ class ProductGalleryHeader extends StatefulWidget {
     super.key,
   });
 
+  final String heroTagPrefix;
   final List<String> images;
   final String title;
   final double expandedHeight;
@@ -33,6 +36,25 @@ class ProductGalleryHeader extends StatefulWidget {
 class _ProductGalleryHeaderState extends State<ProductGalleryHeader> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
+
+  String _heroTagFor(int index) => '${widget.heroTagPrefix}_${identityHashCode(this)}_photo_$index';
+
+  void _openFullScreen(int index) {
+    HapticFeedback.selectionClick();
+    FullScreenImageViewer.show(
+      context,
+      images: widget.images,
+      initialIndex: index,
+      heroTagBuilder: _heroTagFor,
+      onPageChanged: (newIndex) {
+        if (!mounted || !_pageController.hasClients) return;
+        _pageController.jumpToPage(newIndex);
+        if (_currentIndex != newIndex) {
+          setState(() => _currentIndex = newIndex);
+        }
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -77,10 +99,16 @@ class _ProductGalleryHeaderState extends State<ProductGalleryHeader> {
                 controller: _pageController,
                 itemCount: total,
                 onPageChanged: (index) => setState(() => _currentIndex = index),
-                itemBuilder: (_, index) => AppMediaImage(
-                  imageUrl: widget.images[index],
-                  width: double.infinity,
-                  alignment: Alignment.topCenter,
+                itemBuilder: (_, index) => GestureDetector(
+                  onTap: () => _openFullScreen(index),
+                  child: Hero(
+                    tag: _heroTagFor(index),
+                    child: AppMediaImage(
+                      imageUrl: widget.images[index],
+                      width: double.infinity,
+                      alignment: Alignment.topCenter,
+                    ),
+                  ),
                 ),
               ),
             if (total > 1)

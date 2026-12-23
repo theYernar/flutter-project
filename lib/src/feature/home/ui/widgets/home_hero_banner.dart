@@ -163,11 +163,13 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                       top: topInset + extraStretch,
                       left: 0,
                       right: 0,
-                      child: HomeCategoryTabs(
-                        categories: widget.categories,
-                        selectedCategoryId: widget.selectedCategoryId,
-                        isLightBackground: widget.tone.isTopLight,
-                        onCategorySelected: widget.onCategorySelected,
+                      child: Center(
+                        child: HomeCategoryTabs(
+                          categories: widget.categories,
+                          selectedCategoryId: widget.selectedCategoryId,
+                          isLightBackground: widget.tone.isTopLight,
+                          onCategorySelected: widget.onCategorySelected,
+                        ),
                       ),
                     ),
                     Positioned(

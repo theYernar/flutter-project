@@ -83,6 +83,9 @@ class AppColors {
   static const Color profileCardBorder = Color(0xFFEAE6E1);
   static const Color profileDivider = Color(0xFFF0ECE8);
 
+  // ---------- Auth ----------
+  static const Color authInputBorder = Color(0xFFB5ADA5);
+
   // Backwards-compat aliases so existing imports don't break.
   static const Color mainColor = accentOrange;
   static const Color white = textPrimary;

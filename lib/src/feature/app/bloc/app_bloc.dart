@@ -12,6 +12,7 @@ final class AppBloc extends Bloc<AppEvent, AppState> {
     });
 
     on<AppStarted>(_onStarted);
+    on<AppSignedIn>(_onSignedIn);
     on<AppLoggedOut>(_onLoggedOut);
     on<AppSessionExpired>(_onSessionExpired);
   }
@@ -31,6 +32,10 @@ final class AppBloc extends Bloc<AppEvent, AppState> {
       TalkerLoggerUtil.talker.error('AppBloc started error: $error', error, st);
       emit(AppState.failure(message: error.toString()));
     }
+  }
+
+  void _onSignedIn(AppSignedIn event, Emitter<AppState> emit) {
+    emit(const AppState.authenticated());
   }
 
   Future<void> _onLoggedOut(AppLoggedOut event, Emitter<AppState> emit) async {
@@ -70,6 +75,8 @@ sealed class AppEvent extends Equatable {
 
   const factory AppEvent.started() = AppStarted;
 
+  const factory AppEvent.signedIn() = AppSignedIn;
+
   const factory AppEvent.loggedOut() = AppLoggedOut;
 
   const factory AppEvent.sessionExpired() = AppSessionExpired;
@@ -80,6 +87,10 @@ sealed class AppEvent extends Equatable {
 
 final class AppStarted extends AppEvent {
   const AppStarted();
+}
+
+final class AppSignedIn extends AppEvent {
+  const AppSignedIn();
 }
 
 final class AppLoggedOut extends AppEvent {

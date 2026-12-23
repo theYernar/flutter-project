@@ -5,7 +5,7 @@ class Config {
   const Config();
 
   // TODO(security): Replace the fallback with an HTTPS host and fail fast in prod if it is not HTTPS.
-  static const String _projectApiBaseUrl = 'http://89.207.250.228:8009';
+  static const String _projectApiBaseUrl = 'http://89.35.124.191:8081';
 
   /// The current environment.
   Environment get environment {
