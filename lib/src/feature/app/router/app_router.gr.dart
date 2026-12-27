@@ -96,12 +96,20 @@ class AddressDetailsRouteArgs {
 /// generated route for
 /// [AuthNamePage]
 class AuthNameRoute extends PageRouteInfo<AuthNameRouteArgs> {
-  AuthNameRoute({String phone = '', Key? key, List<PageRouteInfo>? children})
-    : super(
-        AuthNameRoute.name,
-        args: AuthNameRouteArgs(phone: phone, key: key),
-        initialChildren: children,
-      );
+  AuthNameRoute({
+    String phone = '',
+    String registrationToken = '',
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         AuthNameRoute.name,
+         args: AuthNameRouteArgs(
+           phone: phone,
+           registrationToken: registrationToken,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'AuthNameRoute';
 
@@ -111,43 +119,66 @@ class AuthNameRoute extends PageRouteInfo<AuthNameRouteArgs> {
       final args = data.argsAs<AuthNameRouteArgs>(
         orElse: () => const AuthNameRouteArgs(),
       );
-      return AuthNamePage(phone: args.phone, key: args.key);
+      return AuthNamePage(
+        phone: args.phone,
+        registrationToken: args.registrationToken,
+        key: args.key,
+      );
     },
   );
 }
 
 class AuthNameRouteArgs {
-  const AuthNameRouteArgs({this.phone = '', this.key});
+  const AuthNameRouteArgs({
+    this.phone = '',
+    this.registrationToken = '',
+    this.key,
+  });
 
   final String phone;
+
+  final String registrationToken;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'AuthNameRouteArgs{phone: $phone, key: $key}';
+    return 'AuthNameRouteArgs{phone: $phone, registrationToken: $registrationToken, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! AuthNameRouteArgs) return false;
-    return phone == other.phone && key == other.key;
+    return phone == other.phone &&
+        registrationToken == other.registrationToken &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => phone.hashCode ^ key.hashCode;
+  int get hashCode =>
+      phone.hashCode ^ registrationToken.hashCode ^ key.hashCode;
 }
 
 /// generated route for
 /// [AuthOtpPage]
 class AuthOtpRoute extends PageRouteInfo<AuthOtpRouteArgs> {
-  AuthOtpRoute({required String phone, Key? key, List<PageRouteInfo>? children})
-    : super(
-        AuthOtpRoute.name,
-        args: AuthOtpRouteArgs(phone: phone, key: key),
-        initialChildren: children,
-      );
+  AuthOtpRoute({
+    required String phone,
+    int initialResendSeconds = 45,
+    int codeLength = 4,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         AuthOtpRoute.name,
+         args: AuthOtpRouteArgs(
+           phone: phone,
+           initialResendSeconds: initialResendSeconds,
+           codeLength: codeLength,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'AuthOtpRoute';
 
@@ -155,32 +186,53 @@ class AuthOtpRoute extends PageRouteInfo<AuthOtpRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<AuthOtpRouteArgs>();
-      return AuthOtpPage(phone: args.phone, key: args.key);
+      return AuthOtpPage(
+        phone: args.phone,
+        initialResendSeconds: args.initialResendSeconds,
+        codeLength: args.codeLength,
+        key: args.key,
+      );
     },
   );
 }
 
 class AuthOtpRouteArgs {
-  const AuthOtpRouteArgs({required this.phone, this.key});
+  const AuthOtpRouteArgs({
+    required this.phone,
+    this.initialResendSeconds = 45,
+    this.codeLength = 4,
+    this.key,
+  });
 
   final String phone;
+
+  final int initialResendSeconds;
+
+  final int codeLength;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'AuthOtpRouteArgs{phone: $phone, key: $key}';
+    return 'AuthOtpRouteArgs{phone: $phone, initialResendSeconds: $initialResendSeconds, codeLength: $codeLength, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! AuthOtpRouteArgs) return false;
-    return phone == other.phone && key == other.key;
+    return phone == other.phone &&
+        initialResendSeconds == other.initialResendSeconds &&
+        codeLength == other.codeLength &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => phone.hashCode ^ key.hashCode;
+  int get hashCode =>
+      phone.hashCode ^
+      initialResendSeconds.hashCode ^
+      codeLength.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
@@ -1543,11 +1595,18 @@ class ProfileChangePhoneOtpRoute
     extends PageRouteInfo<ProfileChangePhoneOtpRouteArgs> {
   ProfileChangePhoneOtpRoute({
     required String phone,
+    int initialResendSeconds = 45,
+    int codeLength = 4,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          ProfileChangePhoneOtpRoute.name,
-         args: ProfileChangePhoneOtpRouteArgs(phone: phone, key: key),
+         args: ProfileChangePhoneOtpRouteArgs(
+           phone: phone,
+           initialResendSeconds: initialResendSeconds,
+           codeLength: codeLength,
+           key: key,
+         ),
          initialChildren: children,
        );
 
@@ -1557,32 +1616,53 @@ class ProfileChangePhoneOtpRoute
     name,
     builder: (data) {
       final args = data.argsAs<ProfileChangePhoneOtpRouteArgs>();
-      return ProfileChangePhoneOtpPage(phone: args.phone, key: args.key);
+      return ProfileChangePhoneOtpPage(
+        phone: args.phone,
+        initialResendSeconds: args.initialResendSeconds,
+        codeLength: args.codeLength,
+        key: args.key,
+      );
     },
   );
 }
 
 class ProfileChangePhoneOtpRouteArgs {
-  const ProfileChangePhoneOtpRouteArgs({required this.phone, this.key});
+  const ProfileChangePhoneOtpRouteArgs({
+    required this.phone,
+    this.initialResendSeconds = 45,
+    this.codeLength = 4,
+    this.key,
+  });
 
   final String phone;
+
+  final int initialResendSeconds;
+
+  final int codeLength;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'ProfileChangePhoneOtpRouteArgs{phone: $phone, key: $key}';
+    return 'ProfileChangePhoneOtpRouteArgs{phone: $phone, initialResendSeconds: $initialResendSeconds, codeLength: $codeLength, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! ProfileChangePhoneOtpRouteArgs) return false;
-    return phone == other.phone && key == other.key;
+    return phone == other.phone &&
+        initialResendSeconds == other.initialResendSeconds &&
+        codeLength == other.codeLength &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => phone.hashCode ^ key.hashCode;
+  int get hashCode =>
+      phone.hashCode ^
+      initialResendSeconds.hashCode ^
+      codeLength.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sartoria/src/core/constant/localization/localization.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_return_cubit.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_review_cubit.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_returns_cubit.dart';
 import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
-import 'package:sartoria/src/feature/profile/data/profile_repository.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_return_items_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_return_reason_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_return_success_page.dart';
@@ -15,24 +13,9 @@ import 'package:sartoria/src/feature/profile/ui/pages/order_review_success_page.
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_order_list_card.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_status_result_view.dart';
 
-final class _FakeProfileRepository implements IProfileRepository {
-  const _FakeProfileRepository(this._data);
+import 'helpers/fake_repositories.dart';
 
-  final Map<String, dynamic> _data;
-
-  @override
-  Future<Map<String, dynamic>> getProfileData() async => _data;
-}
-
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    locale: const Locale('ru'),
-    theme: AppTheme.light,
-    localizationsDelegates: Localization.localizationDelegates,
-    supportedLocales: Localization.supportedLocales,
-    home: child,
-  );
-}
+Widget _wrap(Widget child) => wrapWithTestApp(child);
 
 void main() {
   final mockOrders = (profileMockData['orders'] as List<dynamic>)
@@ -62,7 +45,7 @@ void main() {
     });
 
     test('ProfileReturnsCubit loads returns from repository', () async {
-      final cubit = ProfileReturnsCubit(repository: const _FakeProfileRepository(profileMockData));
+      final cubit = ProfileReturnsCubit(repository: FakeProfileRepository(data: profileMockData));
 
       await cubit.loadReturns();
       expect(cubit.state.hasLoaded, isTrue);

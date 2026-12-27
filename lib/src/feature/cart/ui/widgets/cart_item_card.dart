@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/bouncy_button.dart';
 import 'package:sartoria/src/core/presentation/widgets/media/app_media_image.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
+import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/core/utils/extensions/integer_extension.dart';
 
 class CartItemCard extends StatelessWidget {
@@ -25,11 +26,16 @@ class CartItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.localized;
     final imageUrl = '${item['image_url'] ?? ''}';
     final title = '${item['title'] ?? ''}';
     final colorName = '${item['color_name'] ?? ''}';
     final size = '${item['size'] ?? ''}';
     final quantity = (item['quantity'] as int?) ?? 1;
+    final maxQuantity = item['max_quantity'] as int?;
+    final effectiveMax = maxQuantity != null && maxQuantity < 20 ? maxQuantity : 20;
+    final canIncrement = quantity < effectiveMax;
+    final isAvailable = item['available'] != false;
     final price = (item['price'] as num?) ?? 0;
     final currency = '${item['currency'] ?? '₸'}';
     final lineTotal = price * quantity;
@@ -151,17 +157,22 @@ class CartItemCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          BouncyButton(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              onIncrementTap();
-                            },
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                              child: Icon(
-                                Icons.add_rounded,
-                                color: AppColors.homeTextPrimary,
-                                size: 16,
+                          IgnorePointer(
+                            ignoring: !canIncrement,
+                            child: BouncyButton(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                onIncrementTap();
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  color: canIncrement
+                                      ? AppColors.homeTextPrimary
+                                      : AppColors.homeTextSecondary.withValues(alpha: 0.35),
+                                  size: 16,
+                                ),
                               ),
                             ),
                           ),
@@ -179,6 +190,15 @@ class CartItemCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (!isAvailable) ...[
+                  const Gap(8),
+                  Text(
+                    maxQuantity != null && maxQuantity > 0 && quantity > maxQuantity
+                        ? l10n.cartItemMaxQuantityExceeded(maxQuantity)
+                        : l10n.cartItemUnavailable,
+                    style: AppTextStyles.fs12w400.copyWith(color: AppColors.saleAccent),
+                  ),
+                ],
               ],
             ),
           ),

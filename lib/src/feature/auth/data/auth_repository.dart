@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:sartoria/src/core/utils/extensions/string_extension.dart';
 import 'package:sartoria/src/feature/auth/data/auth_remote_ds.dart';
 import 'package:sartoria/src/feature/auth/database/auth_dao.dart';
+import 'package:sartoria/src/feature/auth/model/app_settings_dto.dart';
 import 'package:sartoria/src/feature/auth/model/auth_response_dto.dart';
+import 'package:sartoria/src/feature/auth/model/user_dto.dart';
 
 abstract interface class IAuthRepository {
   bool get isAuthenticated;
@@ -11,11 +15,53 @@ abstract interface class IAuthRepository {
 
   String? get currentUserName;
 
+  UserDTO? get currentCustomer;
+
+  AppSettingsDTO? get cachedSettings;
+
+  bool get isSmsAuthEnabled;
+
   Stream<void> get sessionExpired;
 
-  Future<void> saveLocalSession({required String userName});
+  Future<AppSettingsDTO?> getSettings({bool forceRefresh = false});
 
-  Future<void> logout();
+  Future<PhoneCodeResponseDTO> sendPhoneCode({required String phone});
+
+  Future<PhoneVerifyResponseDTO> verifyPhoneCode({required String phone, required String code});
+
+  Future<AuthResponseDTO> registerWithPhone({
+    required String registrationToken,
+    required String name,
+    bool terms = true,
+  });
+
+  Future<AuthResponseDTO> loginWithPassword({
+    required String channel,
+    String? phone,
+    String? email,
+    required String password,
+  });
+
+  Future<AuthResponseDTO> registerWithPassword({
+    required String channel,
+    String? phone,
+    String? email,
+    required String password,
+    String? name,
+    String? gender,
+  });
+
+  Future<void> syncGuestLists({
+    required List<Map<String, dynamic>> cart,
+    required List<String> favorites,
+    required List<String> looks,
+  });
+
+  Future<void> updateSessionToken(String token, {UserDTO? customer});
+
+  void updateCachedCustomer(UserDTO customer);
+
+  Future<void> logout({bool revokeOnServer = true});
 
   void notifySessionExpired();
 
@@ -26,10 +72,19 @@ final class AuthRepository implements IAuthRepository {
   AuthRepository({required this._authDao, required this._remoteDS});
 
   final IAuthDao _authDao;
-  // ignore: unused_field
   final IAuthRemoteDS _remoteDS;
   final StreamController<void> _sessionExpiredController = StreamController<void>.broadcast();
-  String? _currentUserName;
+
+  UserDTO? _currentCustomer;
+  AppSettingsDTO? _cachedSettings;
+  bool _hasFetchedSettings = false;
+
+  String get _deviceName => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => 'iPhone',
+    TargetPlatform.android => 'Android',
+    TargetPlatform.macOS => 'macOS',
+    _ => 'Mobile App',
+  };
 
   @override
   bool get isAuthenticated => accessToken?.isNotEmpty ?? false;
@@ -38,36 +93,147 @@ final class AuthRepository implements IAuthRepository {
   String? get accessToken => _readAccessToken();
 
   @override
-  String? get currentUserName => _currentUserName;
+  String? get currentUserName {
+    final name = _currentCustomer?.name?.trim();
+    return (name == null || name.isEmpty) ? null : name;
+  }
+
+  @override
+  UserDTO? get currentCustomer => _currentCustomer;
+
+  @override
+  AppSettingsDTO? get cachedSettings => _cachedSettings;
+
+  @override
+  bool get isSmsAuthEnabled => _cachedSettings?.signIn?.sms == true;
 
   @override
   Stream<void> get sessionExpired => _sessionExpiredController.stream;
 
-  // ignore: unused_element
-  Future<AuthResponseDTO> _saveAccessTokenFromAuthResponse(
-    AuthResponseDTO authResponse, {
-    required String missingTokenMessage,
+  @override
+  Future<AppSettingsDTO?> getSettings({bool forceRefresh = false}) async {
+    if (_hasFetchedSettings && !forceRefresh) return _cachedSettings;
+    try {
+      _cachedSettings = await _remoteDS.getSettings();
+    } finally {
+      _hasFetchedSettings = true;
+    }
+    return _cachedSettings;
+  }
+
+  @override
+  Future<PhoneCodeResponseDTO> sendPhoneCode({required String phone}) {
+    return _remoteDS.sendPhoneCode(phone: phone.toApiPhone());
+  }
+
+  @override
+  Future<PhoneVerifyResponseDTO> verifyPhoneCode({
+    required String phone,
+    required String code,
   }) async {
-    final accessToken = authResponse.token?.accessToken;
-    if (accessToken == null || accessToken.isEmpty) {
-      throw StateError('$missingTokenMessage response did not include access token');
+    final response = await _remoteDS.verifyPhoneCode(
+      phone: phone.toApiPhone(),
+      code: code.trim(),
+      deviceName: _deviceName,
+    );
+
+    if (response.registered == true) {
+      final token = response.token;
+      if (token != null && token.isNotEmpty) {
+        await updateSessionToken(token, customer: response.customer);
+      }
     }
 
-    await _saveAccessToken(accessToken);
-    return authResponse;
+    return response;
   }
 
   @override
-  Future<void> saveLocalSession({required String userName}) async {
-    final trimmedName = userName.trim();
-    _currentUserName = trimmedName.isEmpty ? null : trimmedName;
-    await _saveAccessToken('local_session');
+  Future<AuthResponseDTO> registerWithPhone({
+    required String registrationToken,
+    required String name,
+    bool terms = true,
+  }) async {
+    final response = await _remoteDS.registerWithPhone(
+      registrationToken: registrationToken,
+      name: name.trim(),
+      terms: terms,
+      deviceName: _deviceName,
+    );
+    return _persistAuthResponse(response, actionName: 'registerWithPhone');
   }
 
   @override
-  Future<void> logout() {
-    _currentUserName = null;
-    return _authDao.session.remove();
+  Future<AuthResponseDTO> loginWithPassword({
+    required String channel,
+    String? phone,
+    String? email,
+    required String password,
+  }) async {
+    final response = await _remoteDS.login(
+      channel: channel,
+      phone: channel == 'phone' ? phone?.toApiPhone() : null,
+      email: channel == 'email' ? email?.trim() : null,
+      password: password,
+      deviceName: _deviceName,
+    );
+    return _persistAuthResponse(response, actionName: 'loginWithPassword');
+  }
+
+  @override
+  Future<AuthResponseDTO> registerWithPassword({
+    required String channel,
+    String? phone,
+    String? email,
+    required String password,
+    String? name,
+    String? gender,
+  }) async {
+    final response = await _remoteDS.register(
+      channel: channel,
+      phone: channel == 'phone' ? phone?.toApiPhone() : null,
+      email: channel == 'email' ? email?.trim() : null,
+      password: password,
+      name: name?.trim(),
+      gender: gender,
+      deviceName: _deviceName,
+    );
+    return _persistAuthResponse(response, actionName: 'registerWithPassword');
+  }
+
+  @override
+  Future<void> syncGuestLists({
+    required List<Map<String, dynamic>> cart,
+    required List<String> favorites,
+    required List<String> looks,
+  }) async {
+    if (cart.isEmpty && favorites.isEmpty && looks.isEmpty) return;
+    await _remoteDS.syncGuestLists(cart: cart, favorites: favorites, looks: looks);
+  }
+
+  @override
+  Future<void> updateSessionToken(String token, {UserDTO? customer}) async {
+    if (customer != null) {
+      _currentCustomer = customer;
+    }
+    await _saveAccessToken(token);
+  }
+
+  @override
+  void updateCachedCustomer(UserDTO customer) {
+    _currentCustomer = customer;
+  }
+
+  @override
+  Future<void> logout({bool revokeOnServer = true}) async {
+    if (revokeOnServer && isAuthenticated) {
+      try {
+        await _remoteDS.logout();
+      } on Object {
+        // Best-effort server revocation; always clear local token.
+      }
+    }
+    _currentCustomer = null;
+    await _authDao.session.remove();
   }
 
   @override
@@ -79,6 +245,18 @@ final class AuthRepository implements IAuthRepository {
 
   @override
   Future<void> dispose() => _sessionExpiredController.close();
+
+  Future<AuthResponseDTO> _persistAuthResponse(
+    AuthResponseDTO response, {
+    required String actionName,
+  }) async {
+    final token = response.token;
+    if (token == null || token.isEmpty) {
+      throw StateError('$actionName response did not include access token');
+    }
+    await updateSessionToken(token, customer: response.customer);
+    return response;
+  }
 
   String? _readAccessToken() {
     final session = _authDao.session.value?.trim();

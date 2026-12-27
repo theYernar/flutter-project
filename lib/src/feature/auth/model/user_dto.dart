@@ -8,7 +8,12 @@ sealed class UserDTO with _$UserDTO {
   const factory UserDTO({
     int? id,
     String? name,
+    String? lastName,
     String? phone,
+    String? email,
+    String? gender,
+    String? birthDate,
+    bool? hasPassword,
     String? role,
     String? avatarPath,
     String? createdAt,

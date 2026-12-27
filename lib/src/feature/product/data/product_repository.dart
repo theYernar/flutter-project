@@ -1,3 +1,4 @@
+import 'package:sartoria/src/core/utils/extensions/string_extension.dart';
 import 'package:sartoria/src/core/utils/refined_logger.dart';
 import 'package:sartoria/src/feature/product/data/product_dto_mapper.dart';
 import 'package:sartoria/src/feature/product/data/product_remote_ds.dart';
@@ -5,6 +6,8 @@ import 'package:sartoria/src/feature/product/model/product_dto.dart';
 
 abstract interface class IProductRepository {
   Future<ProductDTO> getProductBySlug(String slug);
+
+  Future<ProductReviewsResponseDTO> getProductReviews(String slug, {int page = 1});
 
   Future<List<InfoPageDTO>> getPages();
 
@@ -25,6 +28,10 @@ final class ProductRepositoryImpl implements IProductRepository {
   Future<ProductDTO> getProductBySlug(String slug) => _remoteDS.getProductBySlug(slug);
 
   @override
+  Future<ProductReviewsResponseDTO> getProductReviews(String slug, {int page = 1}) =>
+      _remoteDS.getProductReviews(slug, page: page);
+
+  @override
   Future<List<InfoPageDTO>> getPages() => _remoteDS.getPages();
 
   @override
@@ -43,22 +50,55 @@ final class ProductRepositoryImpl implements IProductRepository {
 
     List<ProductDTO> related = const [];
     InfoPageDTO? deliveryPage;
+    ProductReviewsResponseDTO reviews = const ProductReviewsResponseDTO();
 
     await Future.wait([
-      _fetchRelatedProductsSafely().then((items) => related = items),
+      _fetchRelatedProductsSafely(slug).then((items) => related = items),
       _fetchDeliveryPageSafely().then((page) => deliveryPage = page),
+      _fetchReviewsSafely(slug).then((response) => reviews = response),
     ]);
 
-    return productDetailMapFromDto(product, wearWith: related, deliveryPage: deliveryPage);
+    final detail = productDetailMapFromDto(product, wearWith: related, deliveryPage: deliveryPage);
+    final reviewItems = (reviews.data ?? const <ProductReviewDTO>[])
+        .map(
+          (r) => <String, dynamic>{
+            'id': r.id,
+            'author': r.author ?? '',
+            'rating': r.rating ?? 0,
+            'fit': r.fit ?? '',
+            'body': r.body ?? '',
+            'photo_url': r.photoUrl ?? '',
+            'date': r.createdAt?.formatAsAlmatyDate() ?? '',
+          },
+        )
+        .toList();
+
+    return {
+      ...detail,
+      'reviews_rating': reviews.rating,
+      'reviews_count': reviews.total ?? reviewItems.length,
+      'reviews': reviewItems,
+    };
   }
 
-  Future<List<ProductDTO>> _fetchRelatedProductsSafely() async {
+  Future<List<ProductDTO>> _fetchRelatedProductsSafely(String slug) async {
     try {
+      final related = await _remoteDS.getRelatedProductsBySlug(slug);
+      if (related.isNotEmpty) return related;
       final paginated = await _remoteDS.getRelatedProducts();
       return paginated.data ?? const [];
     } on Object catch (error, stackTrace) {
       logger.warn('Failed to fetch related products', error: error, stackTrace: stackTrace);
       return const [];
+    }
+  }
+
+  Future<ProductReviewsResponseDTO> _fetchReviewsSafely(String slug) async {
+    try {
+      return await _remoteDS.getProductReviews(slug);
+    } on Object catch (error, stackTrace) {
+      logger.warn('Failed to fetch product reviews', error: error, stackTrace: stackTrace);
+      return const ProductReviewsResponseDTO();
     }
   }
 

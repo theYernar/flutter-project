@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sartoria/src/core/constant/localization/localization.dart';
-import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_addresses_cubit.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_edit_cubit.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/profile_addresses_page.dart';
@@ -10,15 +8,9 @@ import 'package:sartoria/src/feature/profile/ui/pages/profile_change_phone_page.
 import 'package:sartoria/src/feature/profile/ui/pages/profile_edit_page.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/dd_mm_yyyy_input_formatter.dart';
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    locale: const Locale('ru'),
-    theme: AppTheme.light,
-    localizationsDelegates: Localization.localizationDelegates,
-    supportedLocales: Localization.supportedLocales,
-    home: child,
-  );
-}
+import 'helpers/fake_repositories.dart';
+
+Widget _wrap(Widget child) => wrapWithTestApp(child);
 
 void main() {
   group('DdMmYyyyInputFormatter', () {

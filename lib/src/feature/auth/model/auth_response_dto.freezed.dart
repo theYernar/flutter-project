@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthResponseDTO {
 
- UserDTO? get user; AuthTokenDTO? get token;
+ String? get token; String? get tokenType; UserDTO? get customer;
 /// Create a copy of AuthResponseDTO
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $AuthResponseDTOCopyWith<AuthResponseDTO> get copyWith => _$AuthResponseDTOCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthResponseDTO&&(identical(other.user, user) || other.user == user)&&(identical(other.token, token) || other.token == token));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthResponseDTO&&(identical(other.token, token) || other.token == token)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.customer, customer) || other.customer == customer));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,user,token);
+int get hashCode => Object.hash(runtimeType,token,tokenType,customer);
 
 @override
 String toString() {
-  return 'AuthResponseDTO(user: $user, token: $token)';
+  return 'AuthResponseDTO(token: $token, tokenType: $tokenType, customer: $customer)';
 }
 
 
@@ -48,11 +48,11 @@ abstract mixin class $AuthResponseDTOCopyWith<$Res>  {
   factory $AuthResponseDTOCopyWith(AuthResponseDTO value, $Res Function(AuthResponseDTO) _then) = _$AuthResponseDTOCopyWithImpl;
 @useResult
 $Res call({
- UserDTO? user, AuthTokenDTO? token
+ String? token, String? tokenType, UserDTO? customer
 });
 
 
-$UserDTOCopyWith<$Res>? get user;$AuthTokenDTOCopyWith<$Res>? get token;
+$UserDTOCopyWith<$Res>? get customer;
 
 }
 /// @nodoc
@@ -65,36 +65,25 @@ class _$AuthResponseDTOCopyWithImpl<$Res>
 
 /// Create a copy of AuthResponseDTO
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? token = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? token = freezed,Object? tokenType = freezed,Object? customer = freezed,}) {
   return _then(_self.copyWith(
-user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserDTO?,token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
-as AuthTokenDTO?,
+token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as String?,tokenType: freezed == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
+as String?,customer: freezed == customer ? _self.customer : customer // ignore: cast_nullable_to_non_nullable
+as UserDTO?,
   ));
 }
 /// Create a copy of AuthResponseDTO
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$UserDTOCopyWith<$Res>? get user {
-    if (_self.user == null) {
+$UserDTOCopyWith<$Res>? get customer {
+    if (_self.customer == null) {
     return null;
   }
 
-  return $UserDTOCopyWith<$Res>(_self.user!, (value) {
-    return _then(_self.copyWith(user: value));
-  });
-}/// Create a copy of AuthResponseDTO
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$AuthTokenDTOCopyWith<$Res>? get token {
-    if (_self.token == null) {
-    return null;
-  }
-
-  return $AuthTokenDTOCopyWith<$Res>(_self.token!, (value) {
-    return _then(_self.copyWith(token: value));
+  return $UserDTOCopyWith<$Res>(_self.customer!, (value) {
+    return _then(_self.copyWith(customer: value));
   });
 }
 }
@@ -175,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UserDTO? user,  AuthTokenDTO? token)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? token,  String? tokenType,  UserDTO? customer)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthResponseDTO() when $default != null:
-return $default(_that.user,_that.token);case _:
+return $default(_that.token,_that.tokenType,_that.customer);case _:
   return orElse();
 
 }
@@ -196,10 +185,10 @@ return $default(_that.user,_that.token);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UserDTO? user,  AuthTokenDTO? token)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? token,  String? tokenType,  UserDTO? customer)  $default,) {final _that = this;
 switch (_that) {
 case _AuthResponseDTO():
-return $default(_that.user,_that.token);}
+return $default(_that.token,_that.tokenType,_that.customer);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -213,10 +202,10 @@ return $default(_that.user,_that.token);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UserDTO? user,  AuthTokenDTO? token)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? token,  String? tokenType,  UserDTO? customer)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthResponseDTO() when $default != null:
-return $default(_that.user,_that.token);case _:
+return $default(_that.token,_that.tokenType,_that.customer);case _:
   return null;
 
 }
@@ -228,11 +217,12 @@ return $default(_that.user,_that.token);case _:
 @JsonSerializable()
 
 class _AuthResponseDTO implements AuthResponseDTO {
-  const _AuthResponseDTO({this.user, this.token});
+  const _AuthResponseDTO({this.token, this.tokenType, this.customer});
   factory _AuthResponseDTO.fromJson(Map<String, dynamic> json) => _$AuthResponseDTOFromJson(json);
 
-@override final  UserDTO? user;
-@override final  AuthTokenDTO? token;
+@override final  String? token;
+@override final  String? tokenType;
+@override final  UserDTO? customer;
 
 /// Create a copy of AuthResponseDTO
 /// with the given fields replaced by the non-null parameter values.
@@ -247,16 +237,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthResponseDTO&&(identical(other.user, user) || other.user == user)&&(identical(other.token, token) || other.token == token));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthResponseDTO&&(identical(other.token, token) || other.token == token)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.customer, customer) || other.customer == customer));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,user,token);
+int get hashCode => Object.hash(runtimeType,token,tokenType,customer);
 
 @override
 String toString() {
-  return 'AuthResponseDTO(user: $user, token: $token)';
+  return 'AuthResponseDTO(token: $token, tokenType: $tokenType, customer: $customer)';
 }
 
 
@@ -267,11 +257,11 @@ abstract mixin class _$AuthResponseDTOCopyWith<$Res> implements $AuthResponseDTO
   factory _$AuthResponseDTOCopyWith(_AuthResponseDTO value, $Res Function(_AuthResponseDTO) _then) = __$AuthResponseDTOCopyWithImpl;
 @override @useResult
 $Res call({
- UserDTO? user, AuthTokenDTO? token
+ String? token, String? tokenType, UserDTO? customer
 });
 
 
-@override $UserDTOCopyWith<$Res>? get user;@override $AuthTokenDTOCopyWith<$Res>? get token;
+@override $UserDTOCopyWith<$Res>? get customer;
 
 }
 /// @nodoc
@@ -284,11 +274,12 @@ class __$AuthResponseDTOCopyWithImpl<$Res>
 
 /// Create a copy of AuthResponseDTO
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? token = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? token = freezed,Object? tokenType = freezed,Object? customer = freezed,}) {
   return _then(_AuthResponseDTO(
-user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserDTO?,token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
-as AuthTokenDTO?,
+token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as String?,tokenType: freezed == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
+as String?,customer: freezed == customer ? _self.customer : customer // ignore: cast_nullable_to_non_nullable
+as UserDTO?,
   ));
 }
 
@@ -296,67 +287,55 @@ as AuthTokenDTO?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$UserDTOCopyWith<$Res>? get user {
-    if (_self.user == null) {
+$UserDTOCopyWith<$Res>? get customer {
+    if (_self.customer == null) {
     return null;
   }
 
-  return $UserDTOCopyWith<$Res>(_self.user!, (value) {
-    return _then(_self.copyWith(user: value));
-  });
-}/// Create a copy of AuthResponseDTO
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$AuthTokenDTOCopyWith<$Res>? get token {
-    if (_self.token == null) {
-    return null;
-  }
-
-  return $AuthTokenDTOCopyWith<$Res>(_self.token!, (value) {
-    return _then(_self.copyWith(token: value));
+  return $UserDTOCopyWith<$Res>(_self.customer!, (value) {
+    return _then(_self.copyWith(customer: value));
   });
 }
 }
 
 
 /// @nodoc
-mixin _$AuthTokenDTO {
+mixin _$PhoneCodeResponseDTO {
 
- String? get type; String? get accessToken; String? get expiresAt;
-/// Create a copy of AuthTokenDTO
+ int? get resendIn; int? get codeLength; String? get phone;
+/// Create a copy of PhoneCodeResponseDTO
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$AuthTokenDTOCopyWith<AuthTokenDTO> get copyWith => _$AuthTokenDTOCopyWithImpl<AuthTokenDTO>(this as AuthTokenDTO, _$identity);
+$PhoneCodeResponseDTOCopyWith<PhoneCodeResponseDTO> get copyWith => _$PhoneCodeResponseDTOCopyWithImpl<PhoneCodeResponseDTO>(this as PhoneCodeResponseDTO, _$identity);
 
-  /// Serializes this AuthTokenDTO to a JSON map.
+  /// Serializes this PhoneCodeResponseDTO to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthTokenDTO&&(identical(other.type, type) || other.type == type)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PhoneCodeResponseDTO&&(identical(other.resendIn, resendIn) || other.resendIn == resendIn)&&(identical(other.codeLength, codeLength) || other.codeLength == codeLength)&&(identical(other.phone, phone) || other.phone == phone));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,accessToken,expiresAt);
+int get hashCode => Object.hash(runtimeType,resendIn,codeLength,phone);
 
 @override
 String toString() {
-  return 'AuthTokenDTO(type: $type, accessToken: $accessToken, expiresAt: $expiresAt)';
+  return 'PhoneCodeResponseDTO(resendIn: $resendIn, codeLength: $codeLength, phone: $phone)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $AuthTokenDTOCopyWith<$Res>  {
-  factory $AuthTokenDTOCopyWith(AuthTokenDTO value, $Res Function(AuthTokenDTO) _then) = _$AuthTokenDTOCopyWithImpl;
+abstract mixin class $PhoneCodeResponseDTOCopyWith<$Res>  {
+  factory $PhoneCodeResponseDTOCopyWith(PhoneCodeResponseDTO value, $Res Function(PhoneCodeResponseDTO) _then) = _$PhoneCodeResponseDTOCopyWithImpl;
 @useResult
 $Res call({
- String? type, String? accessToken, String? expiresAt
+ int? resendIn, int? codeLength, String? phone
 });
 
 
@@ -364,20 +343,20 @@ $Res call({
 
 }
 /// @nodoc
-class _$AuthTokenDTOCopyWithImpl<$Res>
-    implements $AuthTokenDTOCopyWith<$Res> {
-  _$AuthTokenDTOCopyWithImpl(this._self, this._then);
+class _$PhoneCodeResponseDTOCopyWithImpl<$Res>
+    implements $PhoneCodeResponseDTOCopyWith<$Res> {
+  _$PhoneCodeResponseDTOCopyWithImpl(this._self, this._then);
 
-  final AuthTokenDTO _self;
-  final $Res Function(AuthTokenDTO) _then;
+  final PhoneCodeResponseDTO _self;
+  final $Res Function(PhoneCodeResponseDTO) _then;
 
-/// Create a copy of AuthTokenDTO
+/// Create a copy of PhoneCodeResponseDTO
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = freezed,Object? accessToken = freezed,Object? expiresAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? resendIn = freezed,Object? codeLength = freezed,Object? phone = freezed,}) {
   return _then(_self.copyWith(
-type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as String?,accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+resendIn: freezed == resendIn ? _self.resendIn : resendIn // ignore: cast_nullable_to_non_nullable
+as int?,codeLength: freezed == codeLength ? _self.codeLength : codeLength // ignore: cast_nullable_to_non_nullable
+as int?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -385,8 +364,8 @@ as String?,
 }
 
 
-/// Adds pattern-matching-related methods to [AuthTokenDTO].
-extension AuthTokenDTOPatterns on AuthTokenDTO {
+/// Adds pattern-matching-related methods to [PhoneCodeResponseDTO].
+extension PhoneCodeResponseDTOPatterns on PhoneCodeResponseDTO {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -399,10 +378,10 @@ extension AuthTokenDTOPatterns on AuthTokenDTO {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuthTokenDTO value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PhoneCodeResponseDTO value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _AuthTokenDTO() when $default != null:
+case _PhoneCodeResponseDTO() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -421,10 +400,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuthTokenDTO value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PhoneCodeResponseDTO value)  $default,){
 final _that = this;
 switch (_that) {
-case _AuthTokenDTO():
+case _PhoneCodeResponseDTO():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -439,10 +418,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuthTokenDTO value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PhoneCodeResponseDTO value)?  $default,){
 final _that = this;
 switch (_that) {
-case _AuthTokenDTO() when $default != null:
+case _PhoneCodeResponseDTO() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -460,10 +439,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? type,  String? accessToken,  String? expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? resendIn,  int? codeLength,  String? phone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _AuthTokenDTO() when $default != null:
-return $default(_that.type,_that.accessToken,_that.expiresAt);case _:
+case _PhoneCodeResponseDTO() when $default != null:
+return $default(_that.resendIn,_that.codeLength,_that.phone);case _:
   return orElse();
 
 }
@@ -481,10 +460,10 @@ return $default(_that.type,_that.accessToken,_that.expiresAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? type,  String? accessToken,  String? expiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? resendIn,  int? codeLength,  String? phone)  $default,) {final _that = this;
 switch (_that) {
-case _AuthTokenDTO():
-return $default(_that.type,_that.accessToken,_that.expiresAt);}
+case _PhoneCodeResponseDTO():
+return $default(_that.resendIn,_that.codeLength,_that.phone);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -498,10 +477,10 @@ return $default(_that.type,_that.accessToken,_that.expiresAt);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? type,  String? accessToken,  String? expiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? resendIn,  int? codeLength,  String? phone)?  $default,) {final _that = this;
 switch (_that) {
-case _AuthTokenDTO() when $default != null:
-return $default(_that.type,_that.accessToken,_that.expiresAt);case _:
+case _PhoneCodeResponseDTO() when $default != null:
+return $default(_that.resendIn,_that.codeLength,_that.phone);case _:
   return null;
 
 }
@@ -512,48 +491,48 @@ return $default(_that.type,_that.accessToken,_that.expiresAt);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _AuthTokenDTO implements AuthTokenDTO {
-  const _AuthTokenDTO({this.type, this.accessToken, this.expiresAt});
-  factory _AuthTokenDTO.fromJson(Map<String, dynamic> json) => _$AuthTokenDTOFromJson(json);
+class _PhoneCodeResponseDTO implements PhoneCodeResponseDTO {
+  const _PhoneCodeResponseDTO({this.resendIn, this.codeLength, this.phone});
+  factory _PhoneCodeResponseDTO.fromJson(Map<String, dynamic> json) => _$PhoneCodeResponseDTOFromJson(json);
 
-@override final  String? type;
-@override final  String? accessToken;
-@override final  String? expiresAt;
+@override final  int? resendIn;
+@override final  int? codeLength;
+@override final  String? phone;
 
-/// Create a copy of AuthTokenDTO
+/// Create a copy of PhoneCodeResponseDTO
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$AuthTokenDTOCopyWith<_AuthTokenDTO> get copyWith => __$AuthTokenDTOCopyWithImpl<_AuthTokenDTO>(this, _$identity);
+_$PhoneCodeResponseDTOCopyWith<_PhoneCodeResponseDTO> get copyWith => __$PhoneCodeResponseDTOCopyWithImpl<_PhoneCodeResponseDTO>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$AuthTokenDTOToJson(this, );
+  return _$PhoneCodeResponseDTOToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthTokenDTO&&(identical(other.type, type) || other.type == type)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PhoneCodeResponseDTO&&(identical(other.resendIn, resendIn) || other.resendIn == resendIn)&&(identical(other.codeLength, codeLength) || other.codeLength == codeLength)&&(identical(other.phone, phone) || other.phone == phone));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,accessToken,expiresAt);
+int get hashCode => Object.hash(runtimeType,resendIn,codeLength,phone);
 
 @override
 String toString() {
-  return 'AuthTokenDTO(type: $type, accessToken: $accessToken, expiresAt: $expiresAt)';
+  return 'PhoneCodeResponseDTO(resendIn: $resendIn, codeLength: $codeLength, phone: $phone)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$AuthTokenDTOCopyWith<$Res> implements $AuthTokenDTOCopyWith<$Res> {
-  factory _$AuthTokenDTOCopyWith(_AuthTokenDTO value, $Res Function(_AuthTokenDTO) _then) = __$AuthTokenDTOCopyWithImpl;
+abstract mixin class _$PhoneCodeResponseDTOCopyWith<$Res> implements $PhoneCodeResponseDTOCopyWith<$Res> {
+  factory _$PhoneCodeResponseDTOCopyWith(_PhoneCodeResponseDTO value, $Res Function(_PhoneCodeResponseDTO) _then) = __$PhoneCodeResponseDTOCopyWithImpl;
 @override @useResult
 $Res call({
- String? type, String? accessToken, String? expiresAt
+ int? resendIn, int? codeLength, String? phone
 });
 
 
@@ -561,25 +540,321 @@ $Res call({
 
 }
 /// @nodoc
-class __$AuthTokenDTOCopyWithImpl<$Res>
-    implements _$AuthTokenDTOCopyWith<$Res> {
-  __$AuthTokenDTOCopyWithImpl(this._self, this._then);
+class __$PhoneCodeResponseDTOCopyWithImpl<$Res>
+    implements _$PhoneCodeResponseDTOCopyWith<$Res> {
+  __$PhoneCodeResponseDTOCopyWithImpl(this._self, this._then);
 
-  final _AuthTokenDTO _self;
-  final $Res Function(_AuthTokenDTO) _then;
+  final _PhoneCodeResponseDTO _self;
+  final $Res Function(_PhoneCodeResponseDTO) _then;
 
-/// Create a copy of AuthTokenDTO
+/// Create a copy of PhoneCodeResponseDTO
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = freezed,Object? accessToken = freezed,Object? expiresAt = freezed,}) {
-  return _then(_AuthTokenDTO(
-type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as String?,accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+@override @pragma('vm:prefer-inline') $Res call({Object? resendIn = freezed,Object? codeLength = freezed,Object? phone = freezed,}) {
+  return _then(_PhoneCodeResponseDTO(
+resendIn: freezed == resendIn ? _self.resendIn : resendIn // ignore: cast_nullable_to_non_nullable
+as int?,codeLength: freezed == codeLength ? _self.codeLength : codeLength // ignore: cast_nullable_to_non_nullable
+as int?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
 
 
+}
+
+
+/// @nodoc
+mixin _$PhoneVerifyResponseDTO {
+
+ bool? get registered; String? get token; String? get tokenType; UserDTO? get customer; String? get registrationToken; int? get expiresIn;
+/// Create a copy of PhoneVerifyResponseDTO
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PhoneVerifyResponseDTOCopyWith<PhoneVerifyResponseDTO> get copyWith => _$PhoneVerifyResponseDTOCopyWithImpl<PhoneVerifyResponseDTO>(this as PhoneVerifyResponseDTO, _$identity);
+
+  /// Serializes this PhoneVerifyResponseDTO to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PhoneVerifyResponseDTO&&(identical(other.registered, registered) || other.registered == registered)&&(identical(other.token, token) || other.token == token)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.customer, customer) || other.customer == customer)&&(identical(other.registrationToken, registrationToken) || other.registrationToken == registrationToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,registered,token,tokenType,customer,registrationToken,expiresIn);
+
+@override
+String toString() {
+  return 'PhoneVerifyResponseDTO(registered: $registered, token: $token, tokenType: $tokenType, customer: $customer, registrationToken: $registrationToken, expiresIn: $expiresIn)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PhoneVerifyResponseDTOCopyWith<$Res>  {
+  factory $PhoneVerifyResponseDTOCopyWith(PhoneVerifyResponseDTO value, $Res Function(PhoneVerifyResponseDTO) _then) = _$PhoneVerifyResponseDTOCopyWithImpl;
+@useResult
+$Res call({
+ bool? registered, String? token, String? tokenType, UserDTO? customer, String? registrationToken, int? expiresIn
+});
+
+
+$UserDTOCopyWith<$Res>? get customer;
+
+}
+/// @nodoc
+class _$PhoneVerifyResponseDTOCopyWithImpl<$Res>
+    implements $PhoneVerifyResponseDTOCopyWith<$Res> {
+  _$PhoneVerifyResponseDTOCopyWithImpl(this._self, this._then);
+
+  final PhoneVerifyResponseDTO _self;
+  final $Res Function(PhoneVerifyResponseDTO) _then;
+
+/// Create a copy of PhoneVerifyResponseDTO
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? registered = freezed,Object? token = freezed,Object? tokenType = freezed,Object? customer = freezed,Object? registrationToken = freezed,Object? expiresIn = freezed,}) {
+  return _then(_self.copyWith(
+registered: freezed == registered ? _self.registered : registered // ignore: cast_nullable_to_non_nullable
+as bool?,token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as String?,tokenType: freezed == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
+as String?,customer: freezed == customer ? _self.customer : customer // ignore: cast_nullable_to_non_nullable
+as UserDTO?,registrationToken: freezed == registrationToken ? _self.registrationToken : registrationToken // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+/// Create a copy of PhoneVerifyResponseDTO
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserDTOCopyWith<$Res>? get customer {
+    if (_self.customer == null) {
+    return null;
+  }
+
+  return $UserDTOCopyWith<$Res>(_self.customer!, (value) {
+    return _then(_self.copyWith(customer: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PhoneVerifyResponseDTO].
+extension PhoneVerifyResponseDTOPatterns on PhoneVerifyResponseDTO {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PhoneVerifyResponseDTO value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PhoneVerifyResponseDTO() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PhoneVerifyResponseDTO value)  $default,){
+final _that = this;
+switch (_that) {
+case _PhoneVerifyResponseDTO():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PhoneVerifyResponseDTO value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PhoneVerifyResponseDTO() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? registered,  String? token,  String? tokenType,  UserDTO? customer,  String? registrationToken,  int? expiresIn)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PhoneVerifyResponseDTO() when $default != null:
+return $default(_that.registered,_that.token,_that.tokenType,_that.customer,_that.registrationToken,_that.expiresIn);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? registered,  String? token,  String? tokenType,  UserDTO? customer,  String? registrationToken,  int? expiresIn)  $default,) {final _that = this;
+switch (_that) {
+case _PhoneVerifyResponseDTO():
+return $default(_that.registered,_that.token,_that.tokenType,_that.customer,_that.registrationToken,_that.expiresIn);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? registered,  String? token,  String? tokenType,  UserDTO? customer,  String? registrationToken,  int? expiresIn)?  $default,) {final _that = this;
+switch (_that) {
+case _PhoneVerifyResponseDTO() when $default != null:
+return $default(_that.registered,_that.token,_that.tokenType,_that.customer,_that.registrationToken,_that.expiresIn);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _PhoneVerifyResponseDTO implements PhoneVerifyResponseDTO {
+  const _PhoneVerifyResponseDTO({this.registered, this.token, this.tokenType, this.customer, this.registrationToken, this.expiresIn});
+  factory _PhoneVerifyResponseDTO.fromJson(Map<String, dynamic> json) => _$PhoneVerifyResponseDTOFromJson(json);
+
+@override final  bool? registered;
+@override final  String? token;
+@override final  String? tokenType;
+@override final  UserDTO? customer;
+@override final  String? registrationToken;
+@override final  int? expiresIn;
+
+/// Create a copy of PhoneVerifyResponseDTO
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PhoneVerifyResponseDTOCopyWith<_PhoneVerifyResponseDTO> get copyWith => __$PhoneVerifyResponseDTOCopyWithImpl<_PhoneVerifyResponseDTO>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PhoneVerifyResponseDTOToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PhoneVerifyResponseDTO&&(identical(other.registered, registered) || other.registered == registered)&&(identical(other.token, token) || other.token == token)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.customer, customer) || other.customer == customer)&&(identical(other.registrationToken, registrationToken) || other.registrationToken == registrationToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,registered,token,tokenType,customer,registrationToken,expiresIn);
+
+@override
+String toString() {
+  return 'PhoneVerifyResponseDTO(registered: $registered, token: $token, tokenType: $tokenType, customer: $customer, registrationToken: $registrationToken, expiresIn: $expiresIn)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PhoneVerifyResponseDTOCopyWith<$Res> implements $PhoneVerifyResponseDTOCopyWith<$Res> {
+  factory _$PhoneVerifyResponseDTOCopyWith(_PhoneVerifyResponseDTO value, $Res Function(_PhoneVerifyResponseDTO) _then) = __$PhoneVerifyResponseDTOCopyWithImpl;
+@override @useResult
+$Res call({
+ bool? registered, String? token, String? tokenType, UserDTO? customer, String? registrationToken, int? expiresIn
+});
+
+
+@override $UserDTOCopyWith<$Res>? get customer;
+
+}
+/// @nodoc
+class __$PhoneVerifyResponseDTOCopyWithImpl<$Res>
+    implements _$PhoneVerifyResponseDTOCopyWith<$Res> {
+  __$PhoneVerifyResponseDTOCopyWithImpl(this._self, this._then);
+
+  final _PhoneVerifyResponseDTO _self;
+  final $Res Function(_PhoneVerifyResponseDTO) _then;
+
+/// Create a copy of PhoneVerifyResponseDTO
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? registered = freezed,Object? token = freezed,Object? tokenType = freezed,Object? customer = freezed,Object? registrationToken = freezed,Object? expiresIn = freezed,}) {
+  return _then(_PhoneVerifyResponseDTO(
+registered: freezed == registered ? _self.registered : registered // ignore: cast_nullable_to_non_nullable
+as bool?,token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as String?,tokenType: freezed == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
+as String?,customer: freezed == customer ? _self.customer : customer // ignore: cast_nullable_to_non_nullable
+as UserDTO?,registrationToken: freezed == registrationToken ? _self.registrationToken : registrationToken // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+/// Create a copy of PhoneVerifyResponseDTO
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserDTOCopyWith<$Res>? get customer {
+    if (_self.customer == null) {
+    return null;
+  }
+
+  return $UserDTOCopyWith<$Res>(_self.customer!, (value) {
+    return _then(_self.copyWith(customer: value));
+  });
+}
 }
 
 // dart format on

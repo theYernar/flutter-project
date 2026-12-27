@@ -7,6 +7,7 @@ import 'package:sartoria/src/core/presentation/widgets/media/app_media_image.dar
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_review_cubit.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/order_review_comment_field.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/order_review_fit_selector.dart';
@@ -23,7 +24,7 @@ class OrderReviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => OrderReviewCubit(),
+      create: (context) => OrderReviewCubit(repository: context.repository.profileRepository),
       child: _OrderReviewContent(order: order),
     );
   }
@@ -53,6 +54,21 @@ class _OrderReviewContentState extends State<_OrderReviewContent> {
         .toList();
     if (items.isNotEmpty) return items.first;
     return widget.order;
+  }
+
+  Future<void> _onSubmit() async {
+    final item = _primaryItem();
+    final reference = '${widget.order['reference'] ?? widget.order['order_number'] ?? ''}';
+    final rawId = item['numeric_id'] ?? int.tryParse('${item['id'] ?? ''}');
+    final itemId = rawId is int ? rawId : int.tryParse('$rawId');
+
+    context.focusScope.unfocus();
+    final ok = await context.read<OrderReviewCubit>().submitReview(
+      orderReference: reference,
+      itemId: itemId,
+    );
+    if (!ok || !mounted) return;
+    context.router.push(const OrderReviewSuccessRoute());
   }
 
   @override
@@ -182,6 +198,10 @@ class _OrderReviewContentState extends State<_OrderReviewContent> {
                               ),
                             ),
                           ),
+                          if (state.errorMessage != null) ...[
+                            const Gap(AppGaps.md),
+                            AuthFieldError(message: state.errorMessage!),
+                          ],
                         ],
                       ),
                     ),
@@ -189,10 +209,8 @@ class _OrderReviewContentState extends State<_OrderReviewContent> {
                   ProfileStickyPillButton(
                     label: l10n.reviewSubmitButton,
                     isEnabled: state.rating > 0,
-                    onTap: () {
-                      context.focusScope.unfocus();
-                      context.router.push(const OrderReviewSuccessRoute());
-                    },
+                    isLoading: state.isSubmitting,
+                    onTap: _onSubmit,
                   ),
                 ],
               );

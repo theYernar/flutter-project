@@ -343,5 +343,23 @@
   "authCreateAccount": "Создать аккаунт",
   "authTermsTitle": "Пользовательское соглашение",
   "authPrivacyTitle": "Политика конфиденциальности",
-  "authLegalPlaceholderBody": "Полный текст документа доступен на сайте elemento78.kz."
+  "authLegalPlaceholderBody": "Полный текст документа доступен на сайте elemento78.kz.",
+  "authTabSignIn": "Вход",
+  "authTabRegister": "Регистрация",
+  "authPasswordLabel": "Пароль",
+  "authPasswordErrorEmpty": "Введите пароль",
+  "authPasswordErrorShort": "Пароль должен быть не короче 8 символов",
+  "authPasswordLoginSubtitle": "Введите номер телефона и пароль для входа.",
+  "authPasswordRegisterSubtitle": "Создайте аккаунт с номером телефона и паролем.",
+  "authSignInButton": "Войти",
+  "clubTierTermsPending": "Условия уточняются",
+  "cartItemUnavailable": "Товара нет в таком количестве — уменьшите количество или уберите вещь",
+  "cartItemMaxQuantityExceeded": "Доступно максимум {count} шт.",
+  "@cartItemMaxQuantityExceeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

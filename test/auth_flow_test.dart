@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sartoria/src/core/constant/localization/localization.dart';
-import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/auth/bloc/auth_name_cubit.dart';
 import 'package:sartoria/src/feature/auth/bloc/auth_otp_cubit.dart';
 import 'package:sartoria/src/feature/auth/bloc/auth_phone_cubit.dart';
@@ -10,14 +8,10 @@ import 'package:sartoria/src/feature/auth/ui/pages/auth_otp_page.dart';
 import 'package:sartoria/src/feature/auth/ui/pages/login_page.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/kz_phone_input_formatter.dart';
 
-Widget _wrapWithApp(Widget child) {
-  return MaterialApp(
-    locale: const Locale('ru'),
-    theme: AppTheme.light,
-    localizationsDelegates: Localization.localizationDelegates,
-    supportedLocales: Localization.supportedLocales,
-    home: child,
-  );
+import 'helpers/fake_repositories.dart';
+
+Widget _wrapWithApp(Widget child, {FakeAuthRepository? authRepo}) {
+  return wrapWithTestApp(child, authRepository: authRepo);
 }
 
 void main() {
@@ -94,6 +88,30 @@ void main() {
       await cubit.close();
     });
 
+    test('AuthPhoneCubit validates password mode login and register', () async {
+      final cubit = AuthPhoneCubit(initialSmsEnabled: false);
+
+      expect(cubit.state.isSmsEnabled, isFalse);
+      cubit.onDigitsChanged('7011234567');
+      expect(await cubit.submitPasswordAuth(), isFalse);
+      expect(cubit.state.showPasswordError, isTrue);
+
+      cubit.onPasswordChanged('secret123');
+      expect(await cubit.submitPasswordAuth(), isTrue);
+
+      cubit.selectPasswordTab(AuthPasswordTab.register);
+      expect(cubit.state.passwordTab, AuthPasswordTab.register);
+      cubit.onPasswordChanged('short');
+      expect(await cubit.submitPasswordAuth(), isFalse);
+      expect(cubit.state.showPasswordError, isTrue);
+
+      cubit.onPasswordChanged('secret123');
+      cubit.onNameChanged('Алия');
+      expect(await cubit.submitPasswordAuth(), isTrue);
+
+      await cubit.close();
+    });
+
     test('AuthNameCubit validates name and consent independently', () async {
       final cubit = AuthNameCubit();
 
@@ -116,8 +134,11 @@ void main() {
   });
 
   group('Auth Pages Layout', () {
-    testWidgets('LoginPage shows default layout and incomplete phone error', (tester) async {
-      await tester.pumpWidget(_wrapWithApp(const LoginPage()));
+    testWidgets('LoginPage shows SMS layout when sms auth enabled', (tester) async {
+      final authRepo = FakeAuthRepository();
+      addTearDown(authRepo.dispose);
+
+      await tester.pumpWidget(_wrapWithApp(const LoginPage(), authRepo: authRepo));
       await tester.pumpAndSettle();
 
       expect(find.text('Вход или регистрация'), findsOneWidget);
@@ -135,8 +156,33 @@ void main() {
       expect(find.text('Введите номер полностью: +7 ··· ··· ·· ··'), findsOneWidget);
     });
 
+    testWidgets('LoginPage shows password login/register layout when sms auth disabled', (
+      tester,
+    ) async {
+      final authRepo = FakeAuthRepository(smsAuthEnabled: false);
+      addTearDown(authRepo.dispose);
+
+      await tester.pumpWidget(_wrapWithApp(const LoginPage(), authRepo: authRepo));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Вход'), findsOneWidget);
+      expect(find.text('Регистрация'), findsOneWidget);
+      expect(find.text('Пароль'), findsOneWidget);
+      expect(find.text('Войти'), findsOneWidget);
+
+      await tester.tap(find.text('Регистрация'));
+      await tester.pumpAndSettle();
+      expect(find.text('Имя'), findsOneWidget);
+      expect(find.text('Создать аккаунт'), findsOneWidget);
+    });
+
     testWidgets('AuthOtpPage shows countdown, invalid code error, and resend link', (tester) async {
-      await tester.pumpWidget(_wrapWithApp(const AuthOtpPage(phone: '+7 701 123 45 67')));
+      final authRepo = FakeAuthRepository();
+      addTearDown(authRepo.dispose);
+
+      await tester.pumpWidget(
+        _wrapWithApp(const AuthOtpPage(phone: '+7 701 123 45 67'), authRepo: authRepo),
+      );
       await tester.pump();
 
       expect(find.text('Код из SMS'), findsOneWidget);
@@ -163,7 +209,12 @@ void main() {
     });
 
     testWidgets('AuthNamePage shows default layout and validation errors', (tester) async {
-      await tester.pumpWidget(_wrapWithApp(const AuthNamePage(phone: '+7 701 123 45 67')));
+      final authRepo = FakeAuthRepository();
+      addTearDown(authRepo.dispose);
+
+      await tester.pumpWidget(
+        _wrapWithApp(const AuthNamePage(phone: '+7 701 123 45 67'), authRepo: authRepo),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Как вас зовут?'), findsOneWidget);

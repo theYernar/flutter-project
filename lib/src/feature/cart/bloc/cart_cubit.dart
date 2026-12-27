@@ -8,6 +8,8 @@ part 'cart_cubit.freezed.dart';
 class CartCubit extends Cubit<CartState> {
   CartCubit({required this._repository}) : super(const CartState());
 
+  static const int _maxItemQuantity = 20;
+
   final ICartRepository _repository;
 
   Future<void> loadCart() async {
@@ -16,59 +18,96 @@ class CartCubit extends Cubit<CartState> {
     try {
       final result = await _repository.getCart();
       if (isClosed) return;
-
-      final items = (result['items'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
-      final fromFavorites = (result['from_favorites'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .toList();
-      final currency = '${result['currency'] ?? '₸'}';
-
-      emit(
-        state.copyWith(
-          isLoading: false,
-          hasLoaded: true,
-          currency: currency,
-          items: items,
-          fromFavorites: fromFavorites,
-        ),
-      );
+      _emitCartPayload(result);
     } on Object catch (error) {
       if (isClosed) return;
       emit(state.copyWith(isLoading: false, failureMessage: errorMessageOf(error)));
     }
   }
 
-  void incrementQuantity(String itemId) {
-    final updated = state.items.map((item) {
-      if ('${item['id'] ?? ''}' != itemId) return item;
-      final nextQty = ((item['quantity'] as int?) ?? 1) + 1;
-      return {...item, 'quantity': nextQty};
-    }).toList();
-    emit(state.copyWith(items: updated));
-  }
+  Future<void> incrementQuantity(String itemId) async {
+    final item = _findItem(itemId);
+    if (item == null || state.isUpdating) return;
 
-  void decrementQuantity(String itemId) {
-    final updated = <Map<String, dynamic>>[];
-    for (final item in state.items) {
-      if ('${item['id'] ?? ''}' != itemId) {
-        updated.add(item);
-        continue;
-      }
-      final currentQty = (item['quantity'] as int?) ?? 1;
-      if (currentQty > 1) {
-        updated.add({...item, 'quantity': currentQty - 1});
-      }
+    final currentQty = (item['quantity'] as int?) ?? 1;
+    final maxQty = (item['max_quantity'] as int?) ?? _maxItemQuantity;
+    final effectiveMax = maxQty < _maxItemQuantity ? maxQty : _maxItemQuantity;
+    if (currentQty >= effectiveMax) return;
+
+    final variantId = _resolveVariantId(item);
+    final nextQty = currentQty + 1;
+    if (variantId == null) {
+      final updated = state.items
+          .map((e) => '${e['id'] ?? ''}' == itemId ? {...e, 'quantity': nextQty} : e)
+          .toList();
+      emit(state.copyWith(items: updated));
+      return;
     }
-    emit(state.copyWith(items: updated));
+
+    emit(state.copyWith(isUpdating: true, failureMessage: null));
+    try {
+      final result = await _repository.updateItemQuantity(variantId: variantId, quantity: nextQty);
+      if (isClosed) return;
+      _emitCartPayload(result);
+    } on Object catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(isUpdating: false, failureMessage: errorMessageOf(error)));
+    }
   }
 
-  void removeItem(String itemId) {
-    emit(
-      state.copyWith(items: state.items.where((item) => '${item['id'] ?? ''}' != itemId).toList()),
-    );
+  Future<void> decrementQuantity(String itemId) async {
+    final item = _findItem(itemId);
+    if (item == null || state.isUpdating) return;
+
+    final currentQty = (item['quantity'] as int?) ?? 1;
+    final variantId = _resolveVariantId(item);
+
+    if (variantId == null) {
+      if (currentQty <= 1) {
+        emit(
+          state.copyWith(items: state.items.where((e) => '${e['id'] ?? ''}' != itemId).toList()),
+        );
+      } else {
+        final updated = state.items
+            .map((e) => '${e['id'] ?? ''}' == itemId ? {...e, 'quantity': currentQty - 1} : e)
+            .toList();
+        emit(state.copyWith(items: updated));
+      }
+      return;
+    }
+
+    emit(state.copyWith(isUpdating: true, failureMessage: null));
+    try {
+      final result = currentQty > 1
+          ? await _repository.updateItemQuantity(variantId: variantId, quantity: currentQty - 1)
+          : await _repository.removeItem(variantId: variantId);
+      if (isClosed) return;
+      _emitCartPayload(result);
+    } on Object catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(isUpdating: false, failureMessage: errorMessageOf(error)));
+    }
+  }
+
+  Future<void> removeItem(String itemId) async {
+    final item = _findItem(itemId);
+    if (item == null || state.isUpdating) return;
+
+    final variantId = _resolveVariantId(item);
+    if (variantId == null) {
+      emit(state.copyWith(items: state.items.where((e) => '${e['id'] ?? ''}' != itemId).toList()));
+      return;
+    }
+
+    emit(state.copyWith(isUpdating: true, failureMessage: null));
+    try {
+      final result = await _repository.removeItem(variantId: variantId);
+      if (isClosed) return;
+      _emitCartPayload(result);
+    } on Object catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(isUpdating: false, failureMessage: errorMessageOf(error)));
+    }
   }
 
   void updateSize(String itemId, String newSize) {
@@ -91,6 +130,43 @@ class CartCubit extends Cubit<CartState> {
   void clearPromoCode() {
     emit(state.copyWith(promoCode: null, discountPercent: 0));
   }
+
+  void _emitCartPayload(Map<String, dynamic> result) {
+    final items = (result['items'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    final fromFavorites = (result['from_favorites'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    final currency = '${result['currency'] ?? '₸'}';
+
+    emit(
+      state.copyWith(
+        isLoading: false,
+        isUpdating: false,
+        hasLoaded: true,
+        failureMessage: null,
+        currency: currency,
+        items: items,
+        fromFavorites: fromFavorites,
+      ),
+    );
+  }
+
+  Map<String, dynamic>? _findItem(String itemId) {
+    for (final item in state.items) {
+      if ('${item['id'] ?? ''}' == itemId) return item;
+    }
+    return null;
+  }
+
+  int? _resolveVariantId(Map<String, dynamic> item) {
+    final direct = item['variant_id'];
+    if (direct is int && direct > 0) return direct;
+    final parsed = int.tryParse('${item['id'] ?? ''}');
+    return (parsed != null && parsed > 0) ? parsed : null;
+  }
 }
 
 @freezed
@@ -102,6 +178,7 @@ sealed class CartState with _$CartState {
     String? promoCode,
     @Default(0) int discountPercent,
     @Default(false) bool isLoading,
+    @Default(false) bool isUpdating,
     @Default(false) bool hasLoaded,
     String? failureMessage,
   }) = _CartState;
@@ -119,4 +196,6 @@ sealed class CartState with _$CartState {
   num get discountAmount => discountPercent > 0 ? (subtotal * discountPercent / 100).round() : 0;
 
   num get total => (subtotal - discountAmount).clamp(0, double.infinity);
+
+  bool get hasUnavailableItems => items.any((item) => item['available'] == false);
 }

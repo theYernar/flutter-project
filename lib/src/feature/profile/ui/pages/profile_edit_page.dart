@@ -34,7 +34,8 @@ class ProfileEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ProfileEditCubit(
+      create: (context) => ProfileEditCubit(
+        repository: context.repository.profileRepository,
         firstName: initialFirstName,
         lastName: initialLastName,
         phone: initialPhone,
@@ -98,9 +99,11 @@ class _ProfileEditContentState extends State<_ProfileEditContent> {
     context.read<ProfileEditCubit>().onPhoneUpdated(updatedPhone);
   }
 
-  void _onSave() {
+  Future<void> _onSave() async {
     final cubit = context.read<ProfileEditCubit>();
-    if (!cubit.validateAndSave()) {
+    final saved = await cubit.submitProfile();
+    if (!mounted) return;
+    if (!saved) {
       HapticFeedback.lightImpact();
       return;
     }
@@ -150,7 +153,9 @@ class _ProfileEditContentState extends State<_ProfileEditContent> {
                           ),
                           if (state.showFirstNameError) ...[
                             const Gap(10),
-                            AuthFieldError(message: l10n.authNameErrorEmpty),
+                            AuthFieldError(
+                              message: state.firstNameErrorMessage ?? l10n.authNameErrorEmpty,
+                            ),
                           ],
                           const Gap(AppGaps.md),
                           AuthLabeledField(
@@ -174,20 +179,26 @@ class _ProfileEditContentState extends State<_ProfileEditContent> {
                           ),
                           if (state.showEmailError) ...[
                             const Gap(10),
-                            AuthFieldError(message: l10n.profileEmailErrorInvalid),
+                            AuthFieldError(
+                              message: state.emailErrorMessage ?? l10n.profileEmailErrorInvalid,
+                            ),
                           ],
                           const Gap(AppGaps.md),
                           AuthLabeledField(
                             label: l10n.profileBirthdayLabel,
                             controller: _birthdayController,
                             hintText: l10n.profileBirthdayHint,
+                            hasError: state.birthdayErrorMessage != null,
                             keyboardType: TextInputType.number,
                             textInputAction: TextInputAction.done,
                             inputFormatters: const [DdMmYyyyInputFormatter()],
                             onChanged: cubit.onBirthdayChanged,
                             onSubmitted: _onSave,
                           ),
-                          if (state.birthday.trim().isEmpty) ...[
+                          if (state.birthdayErrorMessage != null) ...[
+                            const Gap(10),
+                            AuthFieldError(message: state.birthdayErrorMessage!),
+                          ] else if (state.birthday.trim().isEmpty) ...[
                             const Gap(6),
                             Text(
                               l10n.profileBirthdayBonusHint,
@@ -195,6 +206,10 @@ class _ProfileEditContentState extends State<_ProfileEditContent> {
                                 color: AppColors.homeTextSecondary,
                               ),
                             ),
+                          ],
+                          if (state.submitErrorMessage != null) ...[
+                            const Gap(12),
+                            AuthFieldError(message: state.submitErrorMessage!),
                           ],
                         ],
                       ),
@@ -209,7 +224,11 @@ class _ProfileEditContentState extends State<_ProfileEditContent> {
                           )
                         : const SizedBox.shrink(key: ValueKey('empty')),
                   ),
-                  ProfileStickyPillButton(label: l10n.checkoutSave, onTap: _onSave),
+                  ProfileStickyPillButton(
+                    label: l10n.checkoutSave,
+                    isLoading: state.isSubmitting,
+                    onTap: _onSave,
+                  ),
                 ],
               );
             },

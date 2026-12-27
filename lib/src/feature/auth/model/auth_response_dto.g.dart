@@ -7,25 +7,51 @@ part of 'auth_response_dto.dart';
 // **************************************************************************
 
 _AuthResponseDTO _$AuthResponseDTOFromJson(Map<String, dynamic> json) => _AuthResponseDTO(
-  user: json['user'] == null ? null : UserDTO.fromJson(json['user'] as Map<String, dynamic>),
-  token: json['token'] == null
+  token: json['token'] as String?,
+  tokenType: json['token_type'] as String?,
+  customer: json['customer'] == null
       ? null
-      : AuthTokenDTO.fromJson(json['token'] as Map<String, dynamic>),
+      : UserDTO.fromJson(json['customer'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$AuthResponseDTOToJson(_AuthResponseDTO instance) => <String, dynamic>{
-  'user': ?instance.user,
   'token': ?instance.token,
+  'token_type': ?instance.tokenType,
+  'customer': ?instance.customer,
 };
 
-_AuthTokenDTO _$AuthTokenDTOFromJson(Map<String, dynamic> json) => _AuthTokenDTO(
-  type: json['type'] as String?,
-  accessToken: json['access_token'] as String?,
-  expiresAt: json['expires_at'] as String?,
-);
+_PhoneCodeResponseDTO _$PhoneCodeResponseDTOFromJson(Map<String, dynamic> json) =>
+    _PhoneCodeResponseDTO(
+      resendIn: (json['resend_in'] as num?)?.toInt(),
+      codeLength: (json['code_length'] as num?)?.toInt(),
+      phone: json['phone'] as String?,
+    );
 
-Map<String, dynamic> _$AuthTokenDTOToJson(_AuthTokenDTO instance) => <String, dynamic>{
-  'type': ?instance.type,
-  'access_token': ?instance.accessToken,
-  'expires_at': ?instance.expiresAt,
-};
+Map<String, dynamic> _$PhoneCodeResponseDTOToJson(_PhoneCodeResponseDTO instance) =>
+    <String, dynamic>{
+      'resend_in': ?instance.resendIn,
+      'code_length': ?instance.codeLength,
+      'phone': ?instance.phone,
+    };
+
+_PhoneVerifyResponseDTO _$PhoneVerifyResponseDTOFromJson(Map<String, dynamic> json) =>
+    _PhoneVerifyResponseDTO(
+      registered: json['registered'] as bool?,
+      token: json['token'] as String?,
+      tokenType: json['token_type'] as String?,
+      customer: json['customer'] == null
+          ? null
+          : UserDTO.fromJson(json['customer'] as Map<String, dynamic>),
+      registrationToken: json['registration_token'] as String?,
+      expiresIn: (json['expires_in'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$PhoneVerifyResponseDTOToJson(_PhoneVerifyResponseDTO instance) =>
+    <String, dynamic>{
+      'registered': ?instance.registered,
+      'token': ?instance.token,
+      'token_type': ?instance.tokenType,
+      'customer': ?instance.customer,
+      'registration_token': ?instance.registrationToken,
+      'expires_in': ?instance.expiresIn,
+    };

@@ -73,7 +73,6 @@ class RepositoryStorage implements IRepositoryStorage {
     required this._apiBaseUrl,
   });
 
-  // ignore: unused_field
   final SharedPreferencesWithCache _sharedPreferences;
   final PackageInfo _packageInfo;
   final String _apiBaseUrl;
@@ -139,8 +138,12 @@ class RepositoryStorage implements IRepositoryStorage {
       _authRemoteDataSource ??= AuthRemoteDS(restClient: restClient);
 
   @override
-  ICartRepository get cartRepository =>
-      _cartRepository ??= CartRepositoryImpl(remoteDS: cartRemoteDataSource);
+  ICartRepository get cartRepository => _cartRepository ??= CartRepositoryImpl(
+    remoteDS: cartRemoteDataSource,
+    authRepository: authRepository,
+    profileRepository: profileRepository,
+    sharedPreferences: _sharedPreferences,
+  );
 
   @override
   ICartRemoteDS get cartRemoteDataSource =>
@@ -155,8 +158,11 @@ class RepositoryStorage implements IRepositoryStorage {
       _catalogRemoteDataSource ??= CatalogRemoteDSImpl(restClient: restClient);
 
   @override
-  IFavoriteRepository get favoriteRepository =>
-      _favoriteRepository ??= FavoriteRepositoryImpl(remoteDS: favoriteRemoteDataSource);
+  IFavoriteRepository get favoriteRepository => _favoriteRepository ??= FavoriteRepositoryImpl(
+    remoteDS: favoriteRemoteDataSource,
+    authRepository: authRepository,
+    sharedPreferences: _sharedPreferences,
+  );
 
   @override
   IFavoriteRemoteDS get favoriteRemoteDataSource =>
@@ -179,8 +185,10 @@ class RepositoryStorage implements IRepositoryStorage {
       _productRemoteDataSource ??= ProductRemoteDSImpl(restClient: restClient);
 
   @override
-  IProfileRepository get profileRepository =>
-      _profileRepository ??= ProfileRepositoryImpl(remoteDS: profileRemoteDataSource);
+  IProfileRepository get profileRepository => _profileRepository ??= ProfileRepositoryImpl(
+    remoteDS: profileRemoteDataSource,
+    authRepository: authRepository,
+  );
 
   @override
   IProfileRemoteDS get profileRemoteDataSource =>

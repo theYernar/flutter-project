@@ -33,6 +33,7 @@ abstract base class RestClientBase implements IRestClient {
     bool returnFullData = false,
   }) => send(
     path: path,
+    body: body,
     method: 'DELETE',
     headers: headers,
     queryParams: queryParams,

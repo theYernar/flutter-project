@@ -48,17 +48,21 @@ class FavoriteCubit extends Cubit<FavoriteState> {
     emit(state.copyWith(selectedIds: updated));
   }
 
-  void removeSelected() {
+  Future<void> removeSelected() async {
     if (state.selectedIds.isEmpty) {
       emit(state.copyWith(isSelectionMode: false));
       return;
     }
 
+    final selected = Set<String>.from(state.selectedIds);
+    final itemsToRemove = state.items.where((item) => selected.contains('${item['id'] ?? ''}'));
+    final looksToRemove = state.looks.where((look) => selected.contains('${look['id'] ?? ''}'));
+
     final updatedItems = state.items
-        .where((item) => !state.selectedIds.contains('${item['id'] ?? ''}'))
+        .where((item) => !selected.contains('${item['id'] ?? ''}'))
         .toList();
     final updatedLooks = state.looks
-        .where((look) => !state.selectedIds.contains('${look['id'] ?? ''}'))
+        .where((look) => !selected.contains('${look['id'] ?? ''}'))
         .toList();
 
     emit(
@@ -69,14 +73,49 @@ class FavoriteCubit extends Cubit<FavoriteState> {
         selectedIds: const {},
       ),
     );
+
+    try {
+      await Future.wait<void>([
+        for (final item in itemsToRemove)
+          _repository.removeFavorite('${item['slug'] ?? item['id'] ?? ''}'),
+        for (final look in looksToRemove)
+          _repository.removeLook('${look['slug'] ?? look['id'] ?? ''}'),
+      ]);
+    } on Object catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(failureMessage: errorMessageOf(error)));
+      await loadFavorites();
+    }
   }
 
-  void removeItem(String id) {
+  Future<void> removeItem(String id) async {
+    final target = state.items.where((item) => '${item['id'] ?? ''}' == id).firstOrNull;
+    final slug = '${target?['slug'] ?? id}';
+
     emit(state.copyWith(items: state.items.where((item) => '${item['id'] ?? ''}' != id).toList()));
+
+    try {
+      await _repository.removeFavorite(slug);
+    } on Object catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(failureMessage: errorMessageOf(error)));
+      await loadFavorites();
+    }
   }
 
-  void removeLook(String id) {
+  Future<void> removeLook(String id) async {
+    final target = state.looks.where((look) => '${look['id'] ?? ''}' == id).firstOrNull;
+    final slug = '${target?['slug'] ?? id}';
+
     emit(state.copyWith(looks: state.looks.where((look) => '${look['id'] ?? ''}' != id).toList()));
+
+    try {
+      await _repository.removeLook(slug);
+    } on Object catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(failureMessage: errorMessageOf(error)));
+      await loadFavorites();
+    }
   }
 }
 

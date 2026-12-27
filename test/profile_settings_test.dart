@@ -1,73 +1,28 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sartoria/src/core/constant/localization/localization.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/bloc/locale_cubit.dart';
-import 'package:sartoria/src/feature/auth/data/auth_repository.dart';
 import 'package:sartoria/src/feature/profile/bloc/delete_account_cubit.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/delete_account_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/profile_settings_page.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/settings_language_sheet.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/settings_logout_sheet.dart';
 
-final class _FakeAuthRepository implements IAuthRepository {
-  bool authenticated = true;
-  final StreamController<void> _controller = StreamController<void>.broadcast();
-
-  @override
-  bool get isAuthenticated => authenticated;
-
-  @override
-  String? get accessToken => authenticated ? 'token' : null;
-
-  @override
-  String? get currentUserName => 'Айгерим';
-
-  @override
-  Stream<void> get sessionExpired => _controller.stream;
-
-  @override
-  Future<void> saveLocalSession({required String userName}) async {
-    authenticated = true;
-  }
-
-  @override
-  Future<void> logout() async {
-    authenticated = false;
-  }
-
-  @override
-  void notifySessionExpired() {}
-
-  @override
-  Future<void> dispose() => _controller.close();
-}
+import 'helpers/fake_repositories.dart';
 
 Widget _wrapWithProviders(
   Widget child, {
   required AppBloc appBloc,
   required LocaleCubit localeCubit,
+  FakeAuthRepository? authRepo,
 }) {
-  return MultiBlocProvider(
-    providers: [
-      BlocProvider<AppBloc>.value(value: appBloc),
-      BlocProvider<LocaleCubit>.value(value: localeCubit),
-    ],
-    child: BlocBuilder<LocaleCubit, Locale>(
-      builder: (_, locale) {
-        return MaterialApp(
-          locale: locale,
-          theme: AppTheme.light,
-          localizationsDelegates: Localization.localizationDelegates,
-          supportedLocales: Localization.supportedLocales,
-          home: child,
-        );
-      },
-    ),
+  return wrapWithTestApp(
+    child,
+    authRepository: authRepo,
+    appBloc: appBloc,
+    localeCubit: localeCubit,
   );
 }
 
@@ -101,7 +56,7 @@ void main() {
     testWidgets('ProfileSettingsPage renders app and account sections and language sheet', (
       tester,
     ) async {
-      final authRepo = _FakeAuthRepository();
+      final authRepo = FakeAuthRepository();
       final appBloc = AppBloc(authRepository: authRepo)..add(const AppEvent.started());
       final localeCubit = LocaleCubit();
       addTearDown(() async {
@@ -116,6 +71,7 @@ void main() {
           const ProfileSettingsPage(bonuses: 12450),
           appBloc: appBloc,
           localeCubit: localeCubit,
+          authRepo: authRepo,
         ),
       );
       await tester.pumpAndSettle();
@@ -171,7 +127,7 @@ void main() {
     testWidgets('DeleteAccountPage renders consequences, checkbox, and destructive CTA', (
       tester,
     ) async {
-      final authRepo = _FakeAuthRepository();
+      final authRepo = FakeAuthRepository();
       final appBloc = AppBloc(authRepository: authRepo)..add(const AppEvent.started());
       final localeCubit = LocaleCubit();
       addTearDown(() async {
@@ -185,6 +141,7 @@ void main() {
           const DeleteAccountPage(bonuses: 12450),
           appBloc: appBloc,
           localeCubit: localeCubit,
+          authRepo: authRepo,
         ),
       );
       await tester.pumpAndSettle();

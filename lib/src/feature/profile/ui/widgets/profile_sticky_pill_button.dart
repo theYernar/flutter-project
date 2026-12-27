@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/bouncy_button.dart';
@@ -9,6 +10,7 @@ class ProfileStickyPillButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.isEnabled = true,
+    this.isLoading = false,
     this.enabledFillColor,
     super.key,
   });
@@ -16,6 +18,7 @@ class ProfileStickyPillButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final bool isEnabled;
+  final bool isLoading;
   final Color? enabledFillColor;
 
   @override
@@ -33,7 +36,7 @@ class ProfileStickyPillButton extends StatelessWidget {
       ),
       child: BouncyButton(
         onTap: () {
-          if (!isEnabled) return;
+          if (!isEnabled || isLoading) return;
           HapticFeedback.mediumImpact();
           onTap();
         },
@@ -42,18 +45,22 @@ class ProfileStickyPillButton extends StatelessWidget {
           width: double.infinity,
           height: 54,
           decoration: BoxDecoration(
-            color: isEnabled ? (enabledFillColor ?? AppColors.black) : const Color(0xFFE0DDD8),
+            color: (isEnabled || isLoading)
+                ? (enabledFillColor ?? AppColors.black)
+                : const Color(0xFFE0DDD8),
             borderRadius: BorderRadius.circular(100),
           ),
           alignment: Alignment.center,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.fs16w500.copyWith(
-              color: isEnabled ? Colors.white : AppColors.homeTextSecondary,
-            ),
-          ),
+          child: isLoading
+              ? const CupertinoActivityIndicator(color: Colors.white)
+              : Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.fs16w500.copyWith(
+                    color: isEnabled ? Colors.white : AppColors.homeTextSecondary,
+                  ),
+                ),
         ),
       ),
     );

@@ -27,9 +27,11 @@ class ProductDetailPage extends StatelessWidget implements AutoRouteWrapper {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) =>
-              ProductDetailCubit(repository: context.repository.productRepository)
-                ..loadProduct(productId: productId, initialProduct: initialProduct),
+          create: (context) => ProductDetailCubit(
+            repository: context.repository.productRepository,
+            cartRepository: context.repository.cartRepository,
+            favoriteRepository: context.repository.favoriteRepository,
+          )..loadProduct(productId: productId, initialProduct: initialProduct),
         ),
       ],
       child: this,
@@ -48,11 +50,13 @@ class _ProductDetailContent extends StatelessWidget {
   final String productId;
   final Map<String, dynamic>? initialProduct;
 
-  void _handleAddToCart(BuildContext context, ProductDetailState state) {
+  Future<void> _handleAddToCart(BuildContext context, ProductDetailState state) async {
     final data = state.data;
     if (data == null) return;
 
-    final cubit = context.read<ProductDetailCubit>()..incrementCartCount();
+    final cubit = context.read<ProductDetailCubit>();
+    final added = await cubit.addToCart();
+    if (!added || !context.mounted) return;
     final updatedCartCount = cubit.state.cartCount;
 
     final colors = (data['colors'] as List<dynamic>? ?? const [])

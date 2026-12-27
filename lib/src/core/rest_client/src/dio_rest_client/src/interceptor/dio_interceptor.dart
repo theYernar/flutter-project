@@ -30,39 +30,63 @@ class DioInterceptor extends Interceptor {
   }
 
   String _parseDioError(DioException error) {
-    switch (error.response?.statusCode) {
+    final statusCode = error.response?.statusCode;
+    final data = error.response?.data;
+
+    switch (statusCode) {
       case HttpStatus.unauthorized:
-        try {
-          return ((error.response?.data as Map<String, dynamic>)['message'] as String?) ??
-              'Not authorized. Please log in again!';
-        } catch (e) {
-          TalkerLoggerUtil.talker.error('Not authorized: $e');
-          return 'Not authorized. Please log in again!';
-        }
+        return _extractMessage(data) ?? 'Сессия истекла. Войдите снова.';
       case HttpStatus.notFound:
-        return 'The content you are looking for has not been found!';
+        return 'Данные не найдены.';
+      case HttpStatus.unprocessableEntity:
+        return _extractFirstValidationError(data) ?? 'Проверьте введённые данные.';
+      case HttpStatus.tooManyRequests:
+        final retryAfter = int.tryParse(error.response?.headers.value('retry-after') ?? '');
+        if (retryAfter != null && retryAfter > 0) {
+          return 'Слишком много запросов. Повторите через $retryAfter сек.';
+        }
+        return 'Слишком много запросов. Попробуйте чуть позже.';
       case HttpStatus.requestEntityTooLarge:
-        return 'Request Entity Too Large';
+        return 'Файл слишком большой.';
       case HttpStatus.internalServerError:
-        try {
-          return ((error.response?.data as Map<String, dynamic>)['message'] as String?) ??
-              'Unknown error[500]';
-        } catch (e) {
-          TalkerLoggerUtil.talker.error('Server error: $e');
-          return 'Something is wrong with our servers, the problem will be solved soon!';
-        }
+        return _extractMessage(data) ?? 'Ошибка сервера. Попробуйте позже.';
       default:
-        try {
-          return ((error.response?.data as Map<String, dynamic>?)?['message'] as String?) ??
-              'Unknown error[${error.response?.statusCode}]';
-        } catch (e) {
-          TalkerLoggerUtil.talker.error(
-            'HTTP NetworkException: $e | Status: ${error.response?.statusCode} | Type: ${error.type.name}',
-          );
-          return error.response?.statusCode != null
-              ? 'HTTP (${error.response?.statusCode}) ${error.type.name}'
-              : 'NetworkException: ${error.type.name}';
-        }
+        final extracted = _extractFirstValidationError(data) ?? _extractMessage(data);
+        if (extracted != null) return extracted;
+        TalkerLoggerUtil.talker.error(
+          'HTTP NetworkException | Status: $statusCode | Type: ${error.type.name}',
+        );
+        return statusCode != null
+            ? 'Ошибка сети ($statusCode)'
+            : 'Нет подключения к серверу. Проверьте интернет.';
     }
+  }
+
+  String? _extractFirstValidationError(Object? data) {
+    if (data is! Map) return null;
+    final errors = data['errors'];
+    if (errors is! Map) return null;
+
+    for (final value in errors.values) {
+      if (value is List && value.isNotEmpty) {
+        final first = value.first;
+        if (first is String && first.trim().isNotEmpty) {
+          return first.trim();
+        }
+      } else if (value is String && value.trim().isNotEmpty) {
+        return value.trim();
+      }
+    }
+    return null;
+  }
+
+  String? _extractMessage(Object? data) {
+    if (data is Map) {
+      final message = data['message'];
+      if (message is String && message.trim().isNotEmpty) {
+        return message.trim();
+      }
+    }
+    return null;
   }
 }

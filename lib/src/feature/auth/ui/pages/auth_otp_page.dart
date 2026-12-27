@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
+import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 import 'package:sartoria/src/feature/auth/bloc/auth_otp_cubit.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
@@ -15,14 +16,25 @@ import 'package:sartoria/src/feature/auth/ui/widgets/auth_step_heading.dart';
 
 @RoutePage()
 class AuthOtpPage extends StatelessWidget {
-  const AuthOtpPage({required this.phone, super.key});
+  const AuthOtpPage({
+    required this.phone,
+    this.initialResendSeconds = 45,
+    this.codeLength = 4,
+    super.key,
+  });
 
   final String phone;
+  final int initialResendSeconds;
+  final int codeLength;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AuthOtpCubit(),
+      create: (context) => AuthOtpCubit(
+        repository: context.repository.authRepository,
+        initialSeconds: initialResendSeconds,
+        codeLength: codeLength,
+      ),
       child: _AuthOtpPageContent(phone: phone),
     );
   }
@@ -46,20 +58,35 @@ class _AuthOtpPageContentState extends State<_AuthOtpPageContent> {
     super.dispose();
   }
 
-  void _onConfirm() {
+  Future<void> _onConfirm() async {
     final cubit = context.read<AuthOtpCubit>();
-    if (!cubit.validateAndSubmit()) {
+    final response = await cubit.verifyCode(phone: widget.phone);
+    if (!mounted) return;
+    if (response == null) {
       HapticFeedback.lightImpact();
       return;
     }
 
     context.focusScope.unfocus();
-    context.router.push(AuthNameRoute(phone: widget.phone));
+    if (response.registered == true) {
+      context.read<AppBloc>().add(const AppEvent.signedIn());
+      final hasProfile = context.router.stack.any((route) => route.name == ProfileRoute.name);
+      if (hasProfile) {
+        context.router.popUntilRouteWithName(ProfileRoute.name);
+        return;
+      }
+      context.router.popUntilRoot();
+      return;
+    }
+
+    context.router.push(
+      AuthNameRoute(phone: widget.phone, registrationToken: response.registrationToken ?? ''),
+    );
   }
 
-  void _onResend() {
+  Future<void> _onResend() async {
     _otpController.clear();
-    context.read<AuthOtpCubit>().resendCode();
+    await context.read<AuthOtpCubit>().resendCode(phone: widget.phone);
   }
 
   @override
@@ -94,15 +121,20 @@ class _AuthOtpPageContentState extends State<_AuthOtpPageContent> {
                           const Gap(AppGaps.xl),
                           AuthOtpInput(
                             controller: _otpController,
+                            length: state.codeLength,
                             hasError: state.hasError,
                             onChanged: (value) => context.read<AuthOtpCubit>().onCodeChanged(value),
                           ),
                           if (state.hasError) ...[
                             const Gap(AppGaps.md),
-                            AuthFieldError(message: l10n.authOtpErrorInvalid),
+                            AuthFieldError(message: state.errorMessage ?? l10n.authOtpErrorInvalid),
                           ],
                           const Gap(AppGaps.xl),
-                          AuthPrimaryButton(label: l10n.authConfirm, onTap: _onConfirm),
+                          AuthPrimaryButton(
+                            label: l10n.authConfirm,
+                            isLoading: state.isSubmitting,
+                            onTap: _onConfirm,
+                          ),
                           const Gap(AppGaps.xl),
                           AuthResendCodeButton(
                             canResend: state.canResend,

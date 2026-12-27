@@ -4,9 +4,12 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:sartoria/src/core/utils/talker_logger_util.dart';
 import 'package:sartoria/src/feature/auth/data/auth_repository.dart';
+import 'package:sartoria/src/feature/cart/data/cart_repository.dart';
+import 'package:sartoria/src/feature/favorite/data/favorite_repository.dart';
 
 final class AppBloc extends Bloc<AppEvent, AppState> {
-  AppBloc({required this._authRepository}) : super(const AppState.loading()) {
+  AppBloc({required this._authRepository, this._cartRepository, this._favoriteRepository})
+    : super(const AppState.loading()) {
     _sessionExpiredSubscription = _authRepository.sessionExpired.listen((_) {
       add(const AppEvent.sessionExpired());
     });
@@ -18,11 +21,18 @@ final class AppBloc extends Bloc<AppEvent, AppState> {
   }
 
   final IAuthRepository _authRepository;
+  final ICartRepository? _cartRepository;
+  final IFavoriteRepository? _favoriteRepository;
   late final StreamSubscription<void> _sessionExpiredSubscription;
 
   Future<void> _onStarted(AppStarted event, Emitter<AppState> emit) async {
     try {
       _emitLoadingIfNeeded(emit);
+      try {
+        await _authRepository.getSettings();
+      } on Object catch (error, st) {
+        TalkerLoggerUtil.talker.warning('Failed to load app settings: $error', error, st);
+      }
       emit(
         _authRepository.isAuthenticated
             ? const AppState.authenticated()
@@ -34,22 +44,38 @@ final class AppBloc extends Bloc<AppEvent, AppState> {
     }
   }
 
-  void _onSignedIn(AppSignedIn event, Emitter<AppState> emit) {
+  Future<void> _onSignedIn(AppSignedIn event, Emitter<AppState> emit) async {
+    await _syncGuestListsIfNeeded();
     emit(const AppState.authenticated());
   }
 
+  Future<void> _syncGuestListsIfNeeded() async {
+    final cart = _cartRepository?.guestCartPayload ?? const <Map<String, dynamic>>[];
+    final favorites = _favoriteRepository?.guestFavoriteSlugs ?? const <String>[];
+    final looks = _favoriteRepository?.guestLookSlugs ?? const <String>[];
+    if (cart.isEmpty && favorites.isEmpty && looks.isEmpty) return;
+
+    try {
+      await _authRepository.syncGuestLists(cart: cart, favorites: favorites, looks: looks);
+      await _cartRepository?.clearGuestCart();
+      await _favoriteRepository?.clearGuestLists();
+    } on Object catch (error, st) {
+      TalkerLoggerUtil.talker.warning('Failed to sync guest lists: $error', error, st);
+    }
+  }
+
   Future<void> _onLoggedOut(AppLoggedOut event, Emitter<AppState> emit) async {
-    await _clearSession(emit);
+    await _clearSession(emit, revokeOnServer: true);
   }
 
   Future<void> _onSessionExpired(AppSessionExpired event, Emitter<AppState> emit) async {
-    await _clearSession(emit);
+    await _clearSession(emit, revokeOnServer: false);
   }
 
-  Future<void> _clearSession(Emitter<AppState> emit) async {
+  Future<void> _clearSession(Emitter<AppState> emit, {required bool revokeOnServer}) async {
     try {
       _emitLoadingIfNeeded(emit);
-      await _authRepository.logout();
+      await _authRepository.logout(revokeOnServer: revokeOnServer);
       emit(const AppState.unauthenticated());
     } catch (error, st) {
       TalkerLoggerUtil.talker.error('AppBloc logout error: $error', error, st);

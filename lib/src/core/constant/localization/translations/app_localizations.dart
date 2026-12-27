@@ -2157,6 +2157,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The full document text is available at elemento78.kz.'**
   String get authLegalPlaceholderBody;
+
+  /// No description provided for @authTabSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authTabSignIn;
+
+  /// No description provided for @authTabRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get authTabRegister;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get authPasswordErrorEmpty;
+
+  /// No description provided for @authPasswordErrorShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get authPasswordErrorShort;
+
+  /// No description provided for @authPasswordLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number and password to sign in.'**
+  String get authPasswordLoginSubtitle;
+
+  /// No description provided for @authPasswordRegisterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account with your phone number and password.'**
+  String get authPasswordRegisterSubtitle;
+
+  /// No description provided for @authSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInButton;
+
+  /// No description provided for @clubTierTermsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms to be announced'**
+  String get clubTierTermsPending;
+
+  /// No description provided for @cartItemUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock available — reduce quantity or remove item'**
+  String get cartItemUnavailable;
+
+  /// No description provided for @cartItemMaxQuantityExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {count} available'**
+  String cartItemMaxQuantityExceeded(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

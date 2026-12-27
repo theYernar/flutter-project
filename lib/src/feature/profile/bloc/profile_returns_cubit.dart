@@ -18,11 +18,8 @@ class ProfileReturnsCubit extends Cubit<ProfileReturnsState> {
     emit(state.copyWith(isLoading: true, failureMessage: null));
 
     try {
-      final data = await _repository.getProfileData();
+      final returns = await _repository.getReturns();
       if (isClosed) return;
-      final returns = (data['returns'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .toList();
       emit(state.copyWith(returns: returns, isLoading: false, hasLoaded: true));
     } on Object catch (error) {
       if (isClosed) return;

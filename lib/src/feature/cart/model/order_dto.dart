@@ -34,9 +34,11 @@ sealed class CreateOrderRequestDTO with _$CreateOrderRequestDTO {
 sealed class OrderResponseDTO with _$OrderResponseDTO {
   const factory OrderResponseDTO({
     int? id,
+    String? reference,
     String? number,
     String? orderNumber,
     String? status,
+    String? statusLabel,
     num? total,
     String? currency,
     String? address,

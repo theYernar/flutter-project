@@ -343,5 +343,23 @@
   "authCreateAccount": "Аккаунт жасау",
   "authTermsTitle": "Пайдаланушы келісімі",
   "authPrivacyTitle": "Құпиялылық саясаты",
-  "authLegalPlaceholderBody": "Құжаттың толық мәтіні elemento78.kz сайтында қолжетімді."
+  "authLegalPlaceholderBody": "Құжаттың толық мәтіні elemento78.kz сайтында қолжетімді.",
+  "authTabSignIn": "Кіру",
+  "authTabRegister": "Тіркелу",
+  "authPasswordLabel": "Құпия сөз",
+  "authPasswordErrorEmpty": "Құпия сөзді енгізіңіз",
+  "authPasswordErrorShort": "Құпия сөз кемінде 8 таңбадан тұруы керек",
+  "authPasswordLoginSubtitle": "Кіру үшін телефон нөмірі мен құпия сөзді енгізіңіз.",
+  "authPasswordRegisterSubtitle": "Телефон нөмірі мен құпия сөз арқылы аккаунт жасаңыз.",
+  "authSignInButton": "Кіру",
+  "clubTierTermsPending": "Шарттары нақтылануда",
+  "cartItemUnavailable": "Бұл мөлшерде тауар жоқ — санын азайтыңыз немесе алып тастаңыз",
+  "cartItemMaxQuantityExceeded": "Ең көбі {count} дана қолжетімді",
+  "@cartItemMaxQuantityExceeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -1136,4 +1136,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLegalPlaceholderBody => 'The full document text is available at elemento78.kz.';
+
+  @override
+  String get authTabSignIn => 'Sign in';
+
+  @override
+  String get authTabRegister => 'Register';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordErrorEmpty => 'Enter your password';
+
+  @override
+  String get authPasswordErrorShort => 'Password must be at least 8 characters';
+
+  @override
+  String get authPasswordLoginSubtitle => 'Enter your phone number and password to sign in.';
+
+  @override
+  String get authPasswordRegisterSubtitle =>
+      'Create an account with your phone number and password.';
+
+  @override
+  String get authSignInButton => 'Sign in';
+
+  @override
+  String get clubTierTermsPending => 'Terms to be announced';
+
+  @override
+  String get cartItemUnavailable => 'Not enough stock available — reduce quantity or remove item';
+
+  @override
+  String cartItemMaxQuantityExceeded(int count) {
+    return 'Maximum $count available';
+  }
 }

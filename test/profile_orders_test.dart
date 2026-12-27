@@ -1,33 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sartoria/src/core/constant/localization/localization.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_orders_cubit.dart';
 import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
-import 'package:sartoria/src/feature/profile/data/profile_repository.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_detail_page.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_order_list_card.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_orders_empty_view.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_orders_tabs.dart';
 
-final class _FakeProfileRepository implements IProfileRepository {
-  const _FakeProfileRepository(this._data);
+import 'helpers/fake_repositories.dart';
 
-  final Map<String, dynamic> _data;
-
-  @override
-  Future<Map<String, dynamic>> getProfileData() async => _data;
-}
-
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    locale: const Locale('ru'),
-    theme: AppTheme.light,
-    localizationsDelegates: Localization.localizationDelegates,
-    supportedLocales: Localization.supportedLocales,
-    home: child,
-  );
-}
+Widget _wrap(Widget child) => wrapWithTestApp(child);
 
 void main() {
   final mockOrders = (profileMockData['orders'] as List<dynamic>)
@@ -36,7 +19,7 @@ void main() {
 
   group('ProfileOrdersCubit', () {
     test('separates active and completed orders and switches tabs', () async {
-      final cubit = ProfileOrdersCubit(repository: const _FakeProfileRepository(profileMockData));
+      final cubit = ProfileOrdersCubit(repository: FakeProfileRepository(data: profileMockData));
 
       await cubit.loadOrders();
       expect(cubit.state.hasLoaded, isTrue);

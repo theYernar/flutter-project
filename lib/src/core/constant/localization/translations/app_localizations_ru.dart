@@ -1133,4 +1133,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authLegalPlaceholderBody => 'Полный текст документа доступен на сайте elemento78.kz.';
+
+  @override
+  String get authTabSignIn => 'Вход';
+
+  @override
+  String get authTabRegister => 'Регистрация';
+
+  @override
+  String get authPasswordLabel => 'Пароль';
+
+  @override
+  String get authPasswordErrorEmpty => 'Введите пароль';
+
+  @override
+  String get authPasswordErrorShort => 'Пароль должен быть не короче 8 символов';
+
+  @override
+  String get authPasswordLoginSubtitle => 'Введите номер телефона и пароль для входа.';
+
+  @override
+  String get authPasswordRegisterSubtitle => 'Создайте аккаунт с номером телефона и паролем.';
+
+  @override
+  String get authSignInButton => 'Войти';
+
+  @override
+  String get clubTierTermsPending => 'Условия уточняются';
+
+  @override
+  String get cartItemUnavailable =>
+      'Товара нет в таком количестве — уменьшите количество или уберите вещь';
+
+  @override
+  String cartItemMaxQuantityExceeded(int count) {
+    return 'Доступно максимум $count шт.';
+  }
 }

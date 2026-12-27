@@ -132,17 +132,23 @@ class FavoriteLookCard extends StatelessWidget {
                       height: 1.25,
                     ),
                   ),
-                  const Gap(2),
-                  Text(
-                    '$subtitle · ${price.thousandFormat()} $currency',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.homeTextSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
+                  if (subtitle.isNotEmpty || price > 0) ...[
+                    const Gap(2),
+                    Text(
+                      price > 0
+                          ? (subtitle.isNotEmpty
+                                ? '$subtitle · ${price.thousandFormat()} $currency'
+                                : '${price.thousandFormat()} $currency')
+                          : subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.homeTextSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

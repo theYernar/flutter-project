@@ -151,15 +151,19 @@ class _ProfileAuthenticatedBody extends StatelessWidget {
               children: [
                 ProfileGreetingSection(
                   userName: userName,
-                  onEditTap: () => context.router.push(
-                    ProfileEditRoute(
-                      initialFirstName: userName,
-                      initialLastName: '${data['last_name'] ?? ''}',
-                      initialPhone: '${data['phone'] ?? ''}',
-                      initialEmail: '${data['email'] ?? ''}',
-                      initialBirthday: '${data['birthday'] ?? ''}',
-                    ),
-                  ),
+                  onEditTap: () async {
+                    await context.router.push(
+                      ProfileEditRoute(
+                        initialFirstName: userName,
+                        initialLastName: '${data['last_name'] ?? ''}',
+                        initialPhone: '${data['phone'] ?? ''}',
+                        initialEmail: '${data['email'] ?? ''}',
+                        initialBirthday: '${data['birthday'] ?? ''}',
+                      ),
+                    );
+                    if (!context.mounted) return;
+                    context.read<ProfileCubit>().loadProfile();
+                  },
                 ),
                 const Gap(20),
                 ProfileLoyaltyCard(
@@ -169,9 +173,16 @@ class _ProfileAuthenticatedBody extends StatelessWidget {
                 const Gap(26),
                 ProfileOrdersSection(
                   orders: orders,
-                  onAllOrdersTap: () =>
-                      context.router.push(ProfileOrdersRoute(initialOrders: orders)),
-                  onOrderTap: (order) => context.router.push(OrderDetailRoute(order: order)),
+                  onAllOrdersTap: () async {
+                    await context.router.push(ProfileOrdersRoute());
+                    if (!context.mounted) return;
+                    context.read<ProfileCubit>().loadProfile();
+                  },
+                  onOrderTap: (order) async {
+                    await context.router.push(OrderDetailRoute(order: order));
+                    if (!context.mounted) return;
+                    context.read<ProfileCubit>().loadProfile();
+                  },
                   onGoToCatalogTap: () =>
                       context.router.navigate(const LauncherRoute(children: [CatalogRoute()])),
                 ),

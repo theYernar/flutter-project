@@ -17,23 +17,25 @@ import 'package:sartoria/src/feature/auth/ui/widgets/auth_step_heading.dart';
 
 @RoutePage()
 class AuthNamePage extends StatelessWidget {
-  const AuthNamePage({this.phone = '', super.key});
+  const AuthNamePage({this.phone = '', this.registrationToken = '', super.key});
 
   final String phone;
+  final String registrationToken;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AuthNameCubit(),
-      child: _AuthNamePageContent(phone: phone),
+      create: (context) => AuthNameCubit(repository: context.repository.authRepository),
+      child: _AuthNamePageContent(phone: phone, registrationToken: registrationToken),
     );
   }
 }
 
 class _AuthNamePageContent extends StatefulWidget {
-  const _AuthNamePageContent({required this.phone});
+  const _AuthNamePageContent({required this.phone, required this.registrationToken});
 
   final String phone;
+  final String registrationToken;
 
   @override
   State<_AuthNamePageContent> createState() => _AuthNamePageContentState();
@@ -50,15 +52,14 @@ class _AuthNamePageContentState extends State<_AuthNamePageContent> {
 
   Future<void> _onCreateAccount() async {
     final cubit = context.read<AuthNameCubit>();
-    if (!cubit.validateAndSubmit()) {
+    final success = await cubit.submitRegistration(registrationToken: widget.registrationToken);
+    if (!mounted) return;
+    if (!success) {
       HapticFeedback.lightImpact();
       return;
     }
 
     context.focusScope.unfocus();
-    await context.repository.authRepository.saveLocalSession(userName: cubit.state.name);
-    if (!mounted) return;
-
     context.read<AppBloc>().add(const AppEvent.signedIn());
     final hasProfileInStack = context.router.stack.any((route) => route.name == ProfileRoute.name);
     if (hasProfileInStack) {
@@ -115,7 +116,9 @@ class _AuthNamePageContentState extends State<_AuthNamePageContent> {
                           ),
                           if (state.showNameError) ...[
                             const Gap(10),
-                            AuthFieldError(message: l10n.authNameErrorEmpty),
+                            AuthFieldError(
+                              message: state.nameErrorMessage ?? l10n.authNameErrorEmpty,
+                            ),
                           ],
                           const Gap(AppGaps.lg),
                           AuthConsentCheckbox(
@@ -125,8 +128,16 @@ class _AuthNamePageContentState extends State<_AuthNamePageContent> {
                             onTermsTap: () => _openLegalSheet(l10n.authTermsTitle),
                             onPrivacyTap: () => _openLegalSheet(l10n.authPrivacyTitle),
                           ),
+                          if (state.submitErrorMessage != null) ...[
+                            const Gap(AppGaps.md),
+                            AuthFieldError(message: state.submitErrorMessage!),
+                          ],
                           const Gap(AppGaps.xl),
-                          AuthPrimaryButton(label: l10n.authCreateAccount, onTap: _onCreateAccount),
+                          AuthPrimaryButton(
+                            label: l10n.authCreateAccount,
+                            isLoading: state.isSubmitting,
+                            onTap: _onCreateAccount,
+                          ),
                         ],
                       ),
                     );

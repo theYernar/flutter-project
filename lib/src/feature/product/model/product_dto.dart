@@ -64,3 +64,33 @@ sealed class InfoPageDTO with _$InfoPageDTO {
 
   factory InfoPageDTO.fromJson(Map<String, dynamic> json) => _$InfoPageDTOFromJson(json);
 }
+
+@freezed
+sealed class ProductReviewDTO with _$ProductReviewDTO {
+  const factory ProductReviewDTO({
+    int? id,
+    String? author,
+    int? rating,
+    String? fit,
+    String? body,
+    String? photoUrl,
+    String? createdAt,
+  }) = _ProductReviewDTO;
+
+  factory ProductReviewDTO.fromJson(Map<String, dynamic> json) => _$ProductReviewDTOFromJson(json);
+}
+
+@freezed
+sealed class ProductReviewsResponseDTO with _$ProductReviewsResponseDTO {
+  const factory ProductReviewsResponseDTO({
+    num? rating,
+    List<ProductReviewDTO>? data,
+    int? currentPage,
+    int? lastPage,
+    int? perPage,
+    int? total,
+  }) = _ProductReviewsResponseDTO;
+
+  factory ProductReviewsResponseDTO.fromJson(Map<String, dynamic> json) =>
+      _$ProductReviewsResponseDTOFromJson(json);
+}

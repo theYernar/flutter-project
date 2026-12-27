@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_return_cubit.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_radio_option_card.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_sticky_pill_button.dart';
@@ -20,7 +21,7 @@ class OrderReturnReasonPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => OrderReturnCubit(),
+      create: (context) => OrderReturnCubit(repository: context.repository.profileRepository),
       child: _OrderReturnReasonContent(order: order, selectedItems: selectedItems),
     );
   }
@@ -37,11 +38,27 @@ class _OrderReturnReasonContent extends StatelessWidget {
     return selectedItems.fold<num>(0, (sum, item) => sum + (item['price'] as num? ?? 0));
   }
 
+  Future<void> _onSubmit(BuildContext context, OrderReturnState state) async {
+    final reference = '${order['reference'] ?? order['order_number'] ?? ''}';
+    final currency = '${order['currency'] ?? '₸'}';
+    final ok = await context.read<OrderReturnCubit>().submitReturn(
+      orderReference: reference,
+      selectedItems: selectedItems,
+    );
+    if (!ok || !context.mounted) return;
+    context.router.push(
+      OrderReturnSuccessRoute(
+        refundAmount: _calculateRefundTotal(),
+        currency: currency,
+        isCourierPickup: state.handoff == OrderReturnHandoff.courier,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.localized;
     final address = '${order['address'] ?? ''}';
-    final currency = '${order['currency'] ?? '₸'}';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -123,19 +140,18 @@ class _OrderReturnReasonContent extends StatelessWidget {
                             isSelected: state.handoff == OrderReturnHandoff.boutique,
                             onTap: () => cubit.selectHandoff(OrderReturnHandoff.boutique),
                           ),
+                          if (state.errorMessage != null) ...[
+                            const Gap(AppGaps.md),
+                            AuthFieldError(message: state.errorMessage!),
+                          ],
                         ],
                       ),
                     ),
                   ),
                   ProfileStickyPillButton(
                     label: l10n.returnSubmitButton,
-                    onTap: () => context.router.push(
-                      OrderReturnSuccessRoute(
-                        refundAmount: _calculateRefundTotal(),
-                        currency: currency,
-                        isCourierPickup: state.handoff == OrderReturnHandoff.courier,
-                      ),
-                    ),
+                    isLoading: state.isSubmitting,
+                    onTap: () => _onSubmit(context, state),
                   ),
                 ],
               );

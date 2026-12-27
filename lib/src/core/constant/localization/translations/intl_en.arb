@@ -343,5 +343,23 @@
   "authCreateAccount": "Create account",
   "authTermsTitle": "User Agreement",
   "authPrivacyTitle": "Privacy Policy",
-  "authLegalPlaceholderBody": "The full document text is available at elemento78.kz."
+  "authLegalPlaceholderBody": "The full document text is available at elemento78.kz.",
+  "authTabSignIn": "Sign in",
+  "authTabRegister": "Register",
+  "authPasswordLabel": "Password",
+  "authPasswordErrorEmpty": "Enter your password",
+  "authPasswordErrorShort": "Password must be at least 8 characters",
+  "authPasswordLoginSubtitle": "Enter your phone number and password to sign in.",
+  "authPasswordRegisterSubtitle": "Create an account with your phone number and password.",
+  "authSignInButton": "Sign in",
+  "clubTierTermsPending": "Terms to be announced",
+  "cartItemUnavailable": "Not enough stock available — reduce quantity or remove item",
+  "cartItemMaxQuantityExceeded": "Maximum {count} available",
+  "@cartItemMaxQuantityExceeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

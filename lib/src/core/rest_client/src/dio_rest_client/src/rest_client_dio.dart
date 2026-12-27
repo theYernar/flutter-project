@@ -29,7 +29,7 @@ final class RestClientDio extends RestClientBase {
           data: body,
           headers: headers,
           method: method,
-          contentType: 'application/json',
+          contentType: body is FormData ? null : 'application/json',
           responseType: ResponseType.json,
           queryParameters: queryParams,
           sendTimeout: const Duration(milliseconds: 30000),
@@ -37,6 +37,15 @@ final class RestClientDio extends RestClientBase {
           connectTimeout: const Duration(milliseconds: 30000),
         ),
       );
+
+      final statusCode = response.statusCode ?? 0;
+      if (statusCode == 204 ||
+          (statusCode >= 200 &&
+              statusCode < 300 &&
+              (response.data == null ||
+                  (response.data is String && (response.data as String).trim().isEmpty)))) {
+        return const <String, Object?>{};
+      }
 
       final resp = await decodeResponse(
         response.data,
@@ -76,15 +85,21 @@ final class RestClientDio extends RestClientBase {
         final result = await decodeResponse(
           e.response?.data,
           statusCode: e.response?.statusCode,
-          returnFullData: returnFullData,
+          returnFullData: true,
         );
+        final causeMap = <String, Object?>{...?result};
+        final retryAfterHeader = e.response?.headers.value('retry-after');
+        final retryAfterSeconds = int.tryParse(retryAfterHeader ?? '');
+        if (retryAfterSeconds != null) {
+          causeMap['retry_after'] = retryAfterSeconds;
+        }
 
         if ((e.response?.data.toString().contains('<!DOCTYPE html>') ?? false) ||
             (e.response?.data.toString().contains('html>') ?? false)) {
           Error.throwWithStackTrace(
             CustomBackendException(
               message: 'Backend returned HTML page. Error: ${e.message}',
-              cause: result ?? {},
+              cause: causeMap,
               statusCode: e.response?.statusCode,
               reset: _isNeedReset(e),
             ),
@@ -94,7 +109,7 @@ final class RestClientDio extends RestClientBase {
           Error.throwWithStackTrace(
             CustomBackendException(
               message: e.message ?? 'Backend returned custom error',
-              cause: result ?? {},
+              cause: causeMap,
               statusCode: e.response?.statusCode,
               reset: _isNeedReset(e),
             ),

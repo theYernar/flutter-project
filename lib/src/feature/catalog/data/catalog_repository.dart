@@ -9,6 +9,8 @@ abstract interface class ICatalogRepository {
 
   Future<List<CategoryDTO>> getCategories();
 
+  Future<CatalogFiltersDTO> getFilters();
+
   Future<PaginatedProductsDTO> getProducts({
     int page = 1,
     String? audience,
@@ -42,6 +44,9 @@ final class CatalogRepositoryImpl implements ICatalogRepository {
 
   @override
   Future<List<CategoryDTO>> getCategories() => _remoteDS.getCategories();
+
+  @override
+  Future<CatalogFiltersDTO> getFilters() => _remoteDS.getFilters();
 
   @override
   Future<PaginatedProductsDTO> getProducts({
@@ -133,11 +138,13 @@ final class CatalogRepositoryImpl implements ICatalogRepository {
         sort: sort,
       ),
       _remoteDS.getEditorials(),
+      _fetchFiltersSafely(),
     ]);
 
     final allCategories = results[0] as List<CategoryDTO>;
     final paginated = results[1] as PaginatedProductsDTO;
     final editorials = (results[2] as PaginatedEditorialsDTO).data ?? const <EditorialDTO>[];
+    final availableFilters = results[3] as CatalogFiltersDTO;
 
     final currentCategory = allCategories.where((c) => c.slug == categoryId).firstOrNull;
     final childCategories = currentCategory?.id != null
@@ -166,8 +173,20 @@ final class CatalogRepositoryImpl implements ICatalogRepository {
       'total_count': paginated.total ?? products.length,
       'sub_filters': subFilters,
       'editorial_banner': editorialBanner,
+      'available_filters': {
+        'sizes': availableFilters.sizes ?? const <String>[],
+        'colors': availableFilters.colors ?? const <String>[],
+      },
       'products': products,
     };
+  }
+
+  Future<CatalogFiltersDTO> _fetchFiltersSafely() async {
+    try {
+      return await _remoteDS.getFilters();
+    } on Object {
+      return const CatalogFiltersDTO();
+    }
   }
 
   String _mapFilterColorToBackend(String colorId) {

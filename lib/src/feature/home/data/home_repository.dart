@@ -1,6 +1,7 @@
 import 'package:sartoria/src/core/constant/generated/assets.gen.dart';
 import 'package:sartoria/src/feature/catalog/model/catalog_dto.dart';
 import 'package:sartoria/src/feature/home/data/home_remote_ds.dart';
+import 'package:sartoria/src/feature/home/model/banner_dto.dart';
 import 'package:sartoria/src/feature/home/model/editorial_dto.dart';
 import 'package:sartoria/src/feature/product/data/product_dto_mapper.dart';
 import 'package:sartoria/src/feature/product/model/product_dto.dart';
@@ -50,16 +51,18 @@ final class HomeRepositoryImpl implements IHomeRepository {
     final effectiveAudience = category == 'sale' ? null : category;
 
     final results = await Future.wait<Object>([
+      _remoteDS.getBanners(),
       _remoteDS.getAudiences(),
       _remoteDS.getCategories(),
       _remoteDS.getProducts(audience: effectiveAudience, sort: 'newest'),
       _remoteDS.getEditorials(),
     ]);
 
-    final audiences = results[0] as List<AudienceDTO>;
-    final categories = results[1] as List<CategoryDTO>;
-    final products = (results[2] as PaginatedProductsDTO).data ?? const <ProductDTO>[];
-    final editorials = (results[3] as PaginatedEditorialsDTO).data ?? const <EditorialDTO>[];
+    final banners = results[0] as List<BannerDTO>;
+    final audiences = results[1] as List<AudienceDTO>;
+    final categories = results[2] as List<CategoryDTO>;
+    final products = (results[3] as PaginatedProductsDTO).data ?? const <ProductDTO>[];
+    final editorials = (results[4] as PaginatedEditorialsDTO).data ?? const <EditorialDTO>[];
 
     final navCategories = <Map<String, dynamic>>[
       for (final a in audiences) {'id': a.slug ?? '${a.id ?? ''}', 'label': a.name ?? ''},
@@ -76,15 +79,32 @@ final class HomeRepositoryImpl implements IHomeRepository {
         if ((c.name ?? '').isNotEmpty && (c.slug ?? '').isNotEmpty) c.name!: c.slug!,
     };
 
+    final resolvedTags = heroTags.isNotEmpty ? heroTags : const ['Платья', 'Жакеты', 'Трикотаж'];
+
     final heroSlides = <Map<String, dynamic>>[
-      {
-        'type': 'collection',
-        'season': 'Осень — Зима 2026',
-        'title': 'Новая коллекция',
-        'image_url': Assets.images.png.modelWomen.path,
-        'tags': heroTags.isNotEmpty ? heroTags : ['Платья', 'Жакеты', 'Трикотаж'],
-        'tag_slugs': tagSlugMap,
-      },
+      if (banners.isNotEmpty)
+        for (var i = 0; i < banners.length; i++)
+          {
+            'type': 'collection',
+            'id': '${banners[i].id ?? i}',
+            'season': banners[i].eyebrow ?? '',
+            'title': banners[i].title ?? '',
+            'description': banners[i].description ?? '',
+            'image_url': (banners[i].imageUrl ?? '').isNotEmpty
+                ? banners[i].imageUrl!
+                : Assets.images.png.modelWomen.path,
+            if (i == 0) 'tags': resolvedTags,
+            if (i == 0) 'tag_slugs': tagSlugMap,
+          }
+      else
+        {
+          'type': 'collection',
+          'season': 'Осень — Зима 2026',
+          'title': 'Новая коллекция',
+          'image_url': Assets.images.png.modelWomen.path,
+          'tags': resolvedTags,
+          'tag_slugs': tagSlugMap,
+        },
       for (final editorial in editorials)
         {
           'type': editorial.kind == 'lookbook'
@@ -155,22 +175,21 @@ final class HomeRepositoryImpl implements IHomeRepository {
 
   @override
   Future<Map<String, dynamic>> getSaleData({String filter = 'all'}) async {
+    final discountParam = switch (filter) {
+      'discount_20' => '20',
+      'discount_30' => '30',
+      'last' => 'last',
+      _ => null,
+    };
+
     final results = await Future.wait<Object>([
-      _remoteDS.getProducts(saleOnly: true),
+      _remoteDS.getSaleProducts(discount: discountParam),
       _remoteDS.getEditorials(),
     ]);
 
     final products = (results[0] as PaginatedProductsDTO).data ?? const <ProductDTO>[];
     final editorials = (results[1] as PaginatedEditorialsDTO).data ?? const <EditorialDTO>[];
     final mappedProducts = products.map(productCardMapFromDto).toList();
-
-    final filtered = switch (filter) {
-      'discount_20' =>
-        mappedProducts.where((p) => ((p['discount_percent'] as int?) ?? 0) >= 20).toList(),
-      'discount_30' =>
-        mappedProducts.where((p) => ((p['discount_percent'] as int?) ?? 0) >= 30).toList(),
-      _ => mappedProducts,
-    };
 
     final leadEditorial = editorials.isNotEmpty ? editorials.first : null;
 
@@ -179,13 +198,14 @@ final class HomeRepositoryImpl implements IHomeRepository {
         {'id': 'all', 'label': 'Все'},
         {'id': 'discount_20', 'label': '−20%'},
         {'id': 'discount_30', 'label': '−30%'},
+        {'id': 'last', 'label': 'Последний размер'},
       ],
       'banner': {
         'badge': 'Только в приложении',
         'title': 'Сезонный Sale',
         'image_url': leadEditorial?.coverUrl ?? '',
       },
-      'products': filtered,
+      'products': mappedProducts,
     };
   }
 

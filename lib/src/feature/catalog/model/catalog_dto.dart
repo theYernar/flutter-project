@@ -23,3 +23,11 @@ sealed class CategoryDTO with _$CategoryDTO {
 
   factory CategoryDTO.fromJson(Map<String, dynamic> json) => _$CategoryDTOFromJson(json);
 }
+
+@freezed
+sealed class CatalogFiltersDTO with _$CatalogFiltersDTO {
+  const factory CatalogFiltersDTO({List<String>? sizes, List<String>? colors}) = _CatalogFiltersDTO;
+
+  factory CatalogFiltersDTO.fromJson(Map<String, dynamic> json) =>
+      _$CatalogFiltersDTOFromJson(json);
+}

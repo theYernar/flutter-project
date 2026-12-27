@@ -7,7 +7,9 @@ import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_butto
 import 'package:sartoria/src/core/presentation/widgets/indicators/smart_refresh.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
+import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/cart/bloc/cart_cubit.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/cart_empty_view.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/cart_header.dart';
@@ -41,49 +43,58 @@ class _CartPageContent extends StatelessWidget {
         backgroundColor: AppColors.homeBg,
         body: SafeArea(
           bottom: false,
-          child: BlocBuilder<CartCubit, CartState>(
-            builder: (context, state) {
-              final cubit = context.read<CartCubit>();
+          child: BlocListener<AppBloc, AppState>(
+            listenWhen: (prev, curr) => (prev is AppAuthenticated) != (curr is AppAuthenticated),
+            listener: (context, _) => context.read<CartCubit>().loadCart(),
+            child: BlocBuilder<CartCubit, CartState>(
+              builder: (context, state) {
+                final cubit = context.read<CartCubit>();
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CartHeader(totalQuantity: state.hasLoaded ? state.totalQuantity : 0),
-                  if (!state.hasLoaded && state.isLoading)
-                    const Expanded(child: Center(child: CupertinoActivityIndicator()))
-                  else if (!state.hasLoaded && state.failureMessage != null)
-                    Expanded(
-                      child: _CartFailureView(
-                        message: state.failureMessage!,
-                        onRetry: cubit.loadCart,
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CartHeader(totalQuantity: state.hasLoaded ? state.totalQuantity : 0),
+                    if (state.hasLoaded && state.failureMessage != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: AuthFieldError(message: state.failureMessage!),
                       ),
-                    )
-                  else if (state.items.isEmpty)
-                    Expanded(
-                      child: SmartRefresh(
-                        onRefresh: cubit.loadCart,
-                        child: CartEmptyView(
-                          fromFavorites: state.fromFavorites,
-                          onGoToCatalog: () => AutoTabsRouter.of(context).setActiveIndex(0),
-                          onProductTap: (item) => context.router.push(
-                            ProductDetailRoute(
-                              productId: '${item['product_id'] ?? item['id'] ?? ''}',
-                              initialProduct: item,
+                    if (!state.hasLoaded && state.isLoading)
+                      const Expanded(child: Center(child: CupertinoActivityIndicator()))
+                    else if (!state.hasLoaded && state.failureMessage != null)
+                      Expanded(
+                        child: _CartFailureView(
+                          message: state.failureMessage!,
+                          onRetry: cubit.loadCart,
+                        ),
+                      )
+                    else if (state.items.isEmpty)
+                      Expanded(
+                        child: SmartRefresh(
+                          onRefresh: cubit.loadCart,
+                          child: CartEmptyView(
+                            fromFavorites: state.fromFavorites,
+                            onGoToCatalog: () => AutoTabsRouter.of(context).setActiveIndex(0),
+                            onProductTap: (item) => context.router.push(
+                              ProductDetailRoute(
+                                productId: '${item['product_id'] ?? item['id'] ?? ''}',
+                                initialProduct: item,
+                              ),
                             ),
                           ),
                         ),
+                      )
+                    else
+                      Expanded(
+                        child: SmartRefresh(
+                          onRefresh: cubit.loadCart,
+                          child: _CartFilledView(state: state),
+                        ),
                       ),
-                    )
-                  else
-                    Expanded(
-                      child: SmartRefresh(
-                        onRefresh: cubit.loadCart,
-                        child: _CartFilledView(state: state),
-                      ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -155,14 +166,18 @@ class _CartFilledView extends StatelessWidget {
             total: state.total,
             currency: state.currency,
             promoCode: state.promoCode,
-            onCheckoutTap: () => context.router.push(
-              CheckoutRoute(
-                items: state.items,
-                total: state.total,
-                currency: state.currency,
-                promoCode: state.promoCode,
-              ),
-            ),
+            onCheckoutTap: () async {
+              await context.router.push(
+                CheckoutRoute(
+                  items: state.items,
+                  total: state.total,
+                  currency: state.currency,
+                  promoCode: state.promoCode,
+                ),
+              );
+              if (!context.mounted) return;
+              context.read<CartCubit>().loadCart();
+            },
           ),
         ],
       ),

@@ -1137,4 +1137,39 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get authLegalPlaceholderBody => 'Құжаттың толық мәтіні elemento78.kz сайтында қолжетімді.';
+
+  @override
+  String get authTabSignIn => 'Кіру';
+
+  @override
+  String get authTabRegister => 'Тіркелу';
+
+  @override
+  String get authPasswordLabel => 'Құпия сөз';
+
+  @override
+  String get authPasswordErrorEmpty => 'Құпия сөзді енгізіңіз';
+
+  @override
+  String get authPasswordErrorShort => 'Құпия сөз кемінде 8 таңбадан тұруы керек';
+
+  @override
+  String get authPasswordLoginSubtitle => 'Кіру үшін телефон нөмірі мен құпия сөзді енгізіңіз.';
+
+  @override
+  String get authPasswordRegisterSubtitle => 'Телефон нөмірі мен құпия сөз арқылы аккаунт жасаңыз.';
+
+  @override
+  String get authSignInButton => 'Кіру';
+
+  @override
+  String get clubTierTermsPending => 'Шарттары нақтылануда';
+
+  @override
+  String get cartItemUnavailable => 'Бұл мөлшерде тауар жоқ — санын азайтыңыз немесе алып тастаңыз';
+
+  @override
+  String cartItemMaxQuantityExceeded(int count) {
+    return 'Ең көбі $count дана қолжетімді';
+  }
 }

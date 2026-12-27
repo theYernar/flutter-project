@@ -7,6 +7,7 @@ import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_butto
 import 'package:sartoria/src/core/presentation/widgets/indicators/smart_refresh.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
+import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 import 'package:sartoria/src/feature/favorite/bloc/favorite_cubit.dart';
 import 'package:sartoria/src/feature/favorite/ui/widgets/favorite_empty_view.dart';
@@ -41,54 +42,58 @@ class _FavoritePageContent extends StatelessWidget {
         backgroundColor: AppColors.homeBg,
         body: SafeArea(
           bottom: false,
-          child: BlocBuilder<FavoriteCubit, FavoriteState>(
-            builder: (context, state) {
-              final cubit = context.read<FavoriteCubit>();
+          child: BlocListener<AppBloc, AppState>(
+            listenWhen: (prev, curr) => (prev is AppAuthenticated) != (curr is AppAuthenticated),
+            listener: (context, _) => context.read<FavoriteCubit>().loadFavorites(),
+            child: BlocBuilder<FavoriteCubit, FavoriteState>(
+              builder: (context, state) {
+                final cubit = context.read<FavoriteCubit>();
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FavoriteHeader(
-                    showAction: state.hasLoaded && !state.isEmptyAll,
-                    isSelectionMode: state.isSelectionMode,
-                    selectedCount: state.selectedIds.length,
-                    onToggleSelectionMode: cubit.toggleSelectionMode,
-                    onRemoveSelected: cubit.removeSelected,
-                  ),
-                  if (!state.hasLoaded && state.isLoading)
-                    const Expanded(child: Center(child: CupertinoActivityIndicator()))
-                  else if (!state.hasLoaded && state.failureMessage != null)
-                    Expanded(
-                      child: _FavoriteFailureView(
-                        message: state.failureMessage!,
-                        onRetry: cubit.loadFavorites,
-                      ),
-                    )
-                  else if (state.isEmptyAll)
-                    Expanded(
-                      child: FavoriteEmptyView(
-                        onGoToCatalog: () => AutoTabsRouter.of(context).setActiveIndex(0),
-                      ),
-                    )
-                  else ...[
-                    FavoriteTabs(
-                      selectedTab: state.selectedTab,
-                      itemsCount: state.items.length,
-                      looksCount: state.looks.length,
-                      onTabSelected: cubit.selectTab,
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FavoriteHeader(
+                      showAction: state.hasLoaded && !state.isEmptyAll,
+                      isSelectionMode: state.isSelectionMode,
+                      selectedCount: state.selectedIds.length,
+                      onToggleSelectionMode: cubit.toggleSelectionMode,
+                      onRemoveSelected: cubit.removeSelected,
                     ),
-                    Expanded(
-                      child: SmartRefresh(
-                        onRefresh: cubit.loadFavorites,
-                        child: state.selectedTab == 'items'
-                            ? _ItemsTabContent(state: state)
-                            : _LooksTabContent(state: state),
+                    if (!state.hasLoaded && state.isLoading)
+                      const Expanded(child: Center(child: CupertinoActivityIndicator()))
+                    else if (!state.hasLoaded && state.failureMessage != null)
+                      Expanded(
+                        child: _FavoriteFailureView(
+                          message: state.failureMessage!,
+                          onRetry: cubit.loadFavorites,
+                        ),
+                      )
+                    else if (state.isEmptyAll)
+                      Expanded(
+                        child: FavoriteEmptyView(
+                          onGoToCatalog: () => AutoTabsRouter.of(context).setActiveIndex(0),
+                        ),
+                      )
+                    else ...[
+                      FavoriteTabs(
+                        selectedTab: state.selectedTab,
+                        itemsCount: state.items.length,
+                        looksCount: state.looks.length,
+                        onTabSelected: cubit.selectTab,
                       ),
-                    ),
+                      Expanded(
+                        child: SmartRefresh(
+                          onRefresh: cubit.loadFavorites,
+                          child: state.selectedTab == 'items'
+                              ? _ItemsTabContent(state: state)
+                              : _LooksTabContent(state: state),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -180,9 +185,9 @@ class _LooksTabContent extends StatelessWidget {
               },
               onBuyLookTap: () {
                 final look = state.looks[i];
-                context.router.push(
-                  ProductDetailRoute(productId: '${look['id'] ?? 'look'}', initialProduct: look),
-                );
+                final slug = '${look['slug'] ?? look['id'] ?? ''}';
+                if (slug.isEmpty) return;
+                context.router.push(PhotoshootRoute(shootId: slug));
               },
             ),
           ],

@@ -8,6 +8,8 @@ abstract interface class ICatalogRemoteDS {
 
   Future<List<CategoryDTO>> getCategories();
 
+  Future<CatalogFiltersDTO> getFilters();
+
   Future<PaginatedProductsDTO> getProducts({
     int page = 1,
     String? audience,
@@ -41,6 +43,12 @@ final class CatalogRemoteDSImpl implements ICatalogRemoteDS {
     final response = await _restClient.get('/api/v1/categories');
     final list = response['data'] as List<dynamic>? ?? const [];
     return list.whereType<Map<String, dynamic>>().map(CategoryDTO.fromJson).toList();
+  }
+
+  @override
+  Future<CatalogFiltersDTO> getFilters() async {
+    final response = await _restClient.get('/api/v1/filters');
+    return CatalogFiltersDTO.fromJson(response);
   }
 
   @override

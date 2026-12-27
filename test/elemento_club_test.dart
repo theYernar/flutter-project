@@ -1,21 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sartoria/src/core/constant/localization/localization.dart';
-import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/club_bonus_history_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/club_tiers_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/elemento_club_page.dart';
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    locale: const Locale('ru'),
-    theme: AppTheme.light,
-    localizationsDelegates: Localization.localizationDelegates,
-    supportedLocales: Localization.supportedLocales,
-    home: child,
-  );
-}
+import 'helpers/fake_repositories.dart';
+
+Widget _wrap(Widget child, {FakeProfileRepository? profileRepo}) =>
+    wrapWithTestApp(child, profileRepository: profileRepo);
 
 void main() {
   final loyalty = profileMockData['loyalty'] as Map<String, dynamic>;
@@ -69,9 +62,12 @@ void main() {
 
     testWidgets('ClubBonusHistoryPage renders empty state when no transactions', (tester) async {
       await tester.pumpWidget(
-        _wrap(const ClubBonusHistoryPage(loyalty: {'bonuses': 0, 'transactions': []})),
+        _wrap(
+          const ClubBonusHistoryPage(loyalty: {'bonuses': 0, 'transactions': []}),
+          profileRepo: FakeProfileRepository(clubHistory: const []),
+        ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('ИСТОРИЯ БОНУСОВ'), findsOneWidget);
       expect(find.text('Бонусов пока нет'), findsOneWidget);

@@ -5,12 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
-import 'package:sartoria/src/feature/auth/bloc/auth_phone_cubit.dart';
+import 'package:sartoria/src/feature/auth/bloc/auth_otp_cubit.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_labeled_field.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_primary_button.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_step_heading.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/kz_phone_input_formatter.dart';
+import 'package:sartoria/src/feature/profile/bloc/profile_change_phone_cubit.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_subpage_header.dart';
 
 @RoutePage()
@@ -19,7 +20,11 @@ class ProfileChangePhonePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => AuthPhoneCubit(), child: const _ProfileChangePhoneContent());
+    return BlocProvider(
+      create: (context) =>
+          ProfileChangePhoneCubit(repository: context.repository.profileRepository),
+      child: const _ProfileChangePhoneContent(),
+    );
   }
 }
 
@@ -40,15 +45,21 @@ class _ProfileChangePhoneContentState extends State<_ProfileChangePhoneContent> 
   }
 
   Future<void> _onGetCode() async {
-    final cubit = context.read<AuthPhoneCubit>();
-    if (!cubit.validateAndSubmit()) {
+    final cubit = context.read<ProfileChangePhoneCubit>();
+    final response = await cubit.sendCode();
+    if (!mounted) return;
+    if (response == null) {
       HapticFeedback.lightImpact();
       return;
     }
 
     context.focusScope.unfocus();
     final confirmedPhone = await context.router.push<String>(
-      ProfileChangePhoneOtpRoute(phone: cubit.state.formattedPhone),
+      ProfileChangePhoneOtpRoute(
+        phone: cubit.state.formattedPhone,
+        initialResendSeconds: response.resendIn ?? AuthOtpCubit.resendDurationSeconds,
+        codeLength: response.codeLength ?? AuthOtpCubit.defaultCodeLength,
+      ),
     );
     if (confirmedPhone == null || confirmedPhone.isEmpty || !mounted) return;
     context.router.maybePop<String>(confirmedPhone);
@@ -71,7 +82,7 @@ class _ProfileChangePhoneContentState extends State<_ProfileChangePhoneContent> 
                 onBackTap: () => context.router.maybePop(),
               ),
               Expanded(
-                child: BlocBuilder<AuthPhoneCubit, AuthPhoneState>(
+                child: BlocBuilder<ProfileChangePhoneCubit, ProfileChangePhoneState>(
                   builder: (context, state) {
                     return SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(20, 20, 20, context.viewPadding.bottom + 24),
@@ -88,20 +99,26 @@ class _ProfileChangePhoneContentState extends State<_ProfileChangePhoneContent> 
                             controller: _phoneController,
                             leadingPrefix: '+7 ',
                             hintText: '··· ··· ·· ··',
-                            hasError: state.hasError,
+                            hasError: state.hasPhoneError,
                             keyboardType: TextInputType.phone,
                             textInputAction: TextInputAction.done,
                             inputFormatters: const [KzPhoneInputFormatter()],
                             onChanged: (value) =>
-                                context.read<AuthPhoneCubit>().onDigitsChanged(value),
+                                context.read<ProfileChangePhoneCubit>().onDigitsChanged(value),
                             onSubmitted: _onGetCode,
                           ),
-                          if (state.hasError) ...[
+                          if (state.hasPhoneError) ...[
                             const Gap(10),
-                            AuthFieldError(message: l10n.authPhoneErrorIncomplete),
+                            AuthFieldError(
+                              message: state.errorMessage ?? l10n.authPhoneErrorIncomplete,
+                            ),
                           ],
                           const Gap(AppGaps.xl),
-                          AuthPrimaryButton(label: l10n.profileGetCode, onTap: _onGetCode),
+                          AuthPrimaryButton(
+                            label: l10n.profileGetCode,
+                            isLoading: state.isSubmitting,
+                            onTap: _onGetCode,
+                          ),
                         ],
                       ),
                     );

@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
+import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 import 'package:sartoria/src/feature/auth/bloc/auth_phone_cubit.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_header.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_labeled_field.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/auth_password_tabs.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_primary_button.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_step_heading.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/kz_phone_input_formatter.dart';
@@ -19,7 +21,11 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => AuthPhoneCubit(), child: const _LoginPageContent());
+    return BlocProvider(
+      create: (context) =>
+          AuthPhoneCubit(repository: context.repository.authRepository)..loadSettings(),
+      child: const _LoginPageContent(),
+    );
   }
 }
 
@@ -32,22 +38,53 @@ class _LoginPageContent extends StatefulWidget {
 
 class _LoginPageContentState extends State<_LoginPageContent> {
   final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
 
   @override
   void dispose() {
     _phoneController.dispose();
+    _passwordController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
-  void _onContinue() {
+  Future<void> _onContinue() async {
     final cubit = context.read<AuthPhoneCubit>();
-    if (!cubit.validateAndSubmit()) {
+    if (cubit.state.isSmsEnabled) {
+      final response = await cubit.submitSmsPhone();
+      if (!mounted) return;
+      if (response == null) {
+        HapticFeedback.lightImpact();
+        return;
+      }
+
+      context.focusScope.unfocus();
+      context.router.push(
+        AuthOtpRoute(
+          phone: cubit.state.formattedPhone,
+          initialResendSeconds: response.resendIn ?? 45,
+          codeLength: response.codeLength ?? 4,
+        ),
+      );
+      return;
+    }
+
+    final signedIn = await cubit.submitPasswordAuth();
+    if (!mounted) return;
+    if (!signedIn) {
       HapticFeedback.lightImpact();
       return;
     }
 
     context.focusScope.unfocus();
-    context.router.push(AuthOtpRoute(phone: cubit.state.formattedPhone));
+    context.read<AppBloc>().add(const AppEvent.signedIn());
+    final hasProfile = context.router.stack.any((route) => route.name == ProfileRoute.name);
+    if (hasProfile) {
+      context.router.popUntilRouteWithName(ProfileRoute.name);
+      return;
+    }
+    context.router.popUntilRoot();
   }
 
   @override
@@ -69,16 +106,52 @@ class _LoginPageContentState extends State<_LoginPageContent> {
               Expanded(
                 child: BlocBuilder<AuthPhoneCubit, AuthPhoneState>(
                   builder: (context, state) {
+                    final cubit = context.read<AuthPhoneCubit>();
+                    final isRegister = state.passwordTab == AuthPasswordTab.register;
+                    final subtitle = state.isSmsEnabled
+                        ? l10n.authPhoneSubtitle
+                        : isRegister
+                        ? l10n.authPasswordRegisterSubtitle
+                        : l10n.authPasswordLoginSubtitle;
+                    final ctaLabel = state.isSmsEnabled
+                        ? l10n.authContinue
+                        : isRegister
+                        ? l10n.authCreateAccount
+                        : l10n.authSignInButton;
+                    final passwordError =
+                        state.passwordErrorMessage ??
+                        (isRegister ? l10n.authPasswordErrorShort : l10n.authPasswordErrorEmpty);
+
                     return SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(20, 24, 20, context.viewPadding.bottom + 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AuthStepHeading(
-                            title: l10n.authPhoneTitle,
-                            subtitle: l10n.authPhoneSubtitle,
-                          ),
+                          AuthStepHeading(title: l10n.authPhoneTitle, subtitle: subtitle),
+                          if (!state.isSmsEnabled) ...[
+                            const Gap(AppGaps.lg),
+                            AuthPasswordTabs(
+                              selectedTab: state.passwordTab,
+                              onTabSelected: cubit.selectPasswordTab,
+                            ),
+                          ],
                           const Gap(AppGaps.xl),
+                          if (!state.isSmsEnabled && isRegister) ...[
+                            AuthLabeledField(
+                              label: l10n.authNameLabel,
+                              controller: _nameController,
+                              hasError: state.nameErrorMessage != null,
+                              keyboardType: TextInputType.name,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.next,
+                              onChanged: cubit.onNameChanged,
+                            ),
+                            if (state.nameErrorMessage != null) ...[
+                              const Gap(10),
+                              AuthFieldError(message: state.nameErrorMessage!),
+                            ],
+                            const Gap(AppGaps.md),
+                          ],
                           AuthLabeledField(
                             label: l10n.authPhoneLabel,
                             controller: _phoneController,
@@ -86,18 +159,45 @@ class _LoginPageContentState extends State<_LoginPageContent> {
                             hintText: '··· ··· ·· ··',
                             hasError: state.hasError,
                             keyboardType: TextInputType.phone,
-                            textInputAction: TextInputAction.done,
+                            textInputAction: state.isSmsEnabled
+                                ? TextInputAction.done
+                                : TextInputAction.next,
                             inputFormatters: const [KzPhoneInputFormatter()],
-                            onChanged: (value) =>
-                                context.read<AuthPhoneCubit>().onDigitsChanged(value),
-                            onSubmitted: _onContinue,
+                            onChanged: cubit.onDigitsChanged,
+                            onSubmitted: state.isSmsEnabled ? _onContinue : null,
                           ),
                           if (state.hasError) ...[
                             const Gap(10),
-                            AuthFieldError(message: l10n.authPhoneErrorIncomplete),
+                            AuthFieldError(
+                              message: state.phoneErrorMessage ?? l10n.authPhoneErrorIncomplete,
+                            ),
+                          ],
+                          if (!state.isSmsEnabled) ...[
+                            const Gap(AppGaps.md),
+                            AuthLabeledField(
+                              label: l10n.authPasswordLabel,
+                              controller: _passwordController,
+                              isPassword: true,
+                              hasError: state.showPasswordError,
+                              textInputAction: TextInputAction.done,
+                              onChanged: cubit.onPasswordChanged,
+                              onSubmitted: _onContinue,
+                            ),
+                            if (state.showPasswordError) ...[
+                              const Gap(10),
+                              AuthFieldError(message: passwordError),
+                            ],
+                          ],
+                          if (state.submitErrorMessage != null) ...[
+                            const Gap(AppGaps.md),
+                            AuthFieldError(message: state.submitErrorMessage!),
                           ],
                           const Gap(AppGaps.xl),
-                          AuthPrimaryButton(label: l10n.authContinue, onTap: _onContinue),
+                          AuthPrimaryButton(
+                            label: ctaLabel,
+                            isLoading: state.isSubmitting,
+                            onTap: _onContinue,
+                          ),
                         ],
                       ),
                     );

@@ -16,7 +16,11 @@ class AppBlocProviders extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => AppBloc(authRepository: context.repository.authRepository),
+          create: (context) => AppBloc(
+            authRepository: context.repository.authRepository,
+            cartRepository: context.repository.cartRepository,
+            favoriteRepository: context.repository.favoriteRepository,
+          ),
         ),
         BlocProvider(create: (_) => LocaleCubit()),
       ],

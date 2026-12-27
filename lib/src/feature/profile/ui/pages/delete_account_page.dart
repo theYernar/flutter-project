@@ -6,6 +6,7 @@ import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/core/utils/extensions/integer_extension.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/profile/bloc/delete_account_cubit.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_sticky_pill_button.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_subpage_header.dart';
@@ -20,7 +21,7 @@ class DeleteAccountPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => DeleteAccountCubit(),
+      create: (context) => DeleteAccountCubit(repository: context.repository.profileRepository),
       child: _DeleteAccountContent(bonuses: bonuses, tier: tier),
     );
   }
@@ -31,6 +32,12 @@ class _DeleteAccountContent extends StatelessWidget {
 
   final num bonuses;
   final String tier;
+
+  Future<void> _onDelete(BuildContext context) async {
+    final deleted = await context.read<DeleteAccountCubit>().deleteAccount();
+    if (!deleted || !context.mounted) return;
+    context.read<AppBloc>().add(const AppEvent.sessionExpired());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +143,10 @@ class _DeleteAccountContent extends StatelessWidget {
                               ],
                             ),
                           ),
+                          if (state.errorMessage != null) ...[
+                            const Gap(AppGaps.md),
+                            AuthFieldError(message: state.errorMessage!),
+                          ],
                         ],
                       ),
                     ),
@@ -143,8 +154,9 @@ class _DeleteAccountContent extends StatelessWidget {
                   ProfileStickyPillButton(
                     label: l10n.settingsDeleteAccount,
                     isEnabled: state.isConfirmed,
+                    isLoading: state.isSubmitting,
                     enabledFillColor: AppColors.saleAccent,
-                    onTap: () => context.read<AppBloc>().add(const AppEvent.loggedOut()),
+                    onTap: () => _onDelete(context),
                   ),
                 ],
               );
