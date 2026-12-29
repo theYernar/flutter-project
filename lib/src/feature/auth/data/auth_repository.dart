@@ -19,8 +19,6 @@ abstract interface class IAuthRepository {
 
   AppSettingsDTO? get cachedSettings;
 
-  bool get isSmsAuthEnabled;
-
   Stream<void> get sessionExpired;
 
   Future<AppSettingsDTO?> getSettings({bool forceRefresh = false});
@@ -35,27 +33,15 @@ abstract interface class IAuthRepository {
     bool terms = true,
   });
 
-  Future<AuthResponseDTO> loginWithPassword({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-  });
-
-  Future<AuthResponseDTO> registerWithPassword({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? name,
-    String? gender,
-  });
-
   Future<void> syncGuestLists({
     required List<Map<String, dynamic>> cart,
     required List<String> favorites,
     required List<String> looks,
   });
+
+  Future<void> syncPushToken({String? token});
+
+  Future<void> deletePushToken();
 
   Future<void> updateSessionToken(String token, {UserDTO? customer});
 
@@ -86,6 +72,12 @@ final class AuthRepository implements IAuthRepository {
     _ => 'Mobile App',
   };
 
+  String? get _pushPlatform => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => 'ios',
+    TargetPlatform.android => 'android',
+    _ => null,
+  };
+
   @override
   bool get isAuthenticated => accessToken?.isNotEmpty ?? false;
 
@@ -103,9 +95,6 @@ final class AuthRepository implements IAuthRepository {
 
   @override
   AppSettingsDTO? get cachedSettings => _cachedSettings;
-
-  @override
-  bool get isSmsAuthEnabled => _cachedSettings?.signIn?.sms == true;
 
   @override
   Stream<void> get sessionExpired => _sessionExpiredController.stream;
@@ -163,44 +152,6 @@ final class AuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<AuthResponseDTO> loginWithPassword({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-  }) async {
-    final response = await _remoteDS.login(
-      channel: channel,
-      phone: channel == 'phone' ? phone?.toApiPhone() : null,
-      email: channel == 'email' ? email?.trim() : null,
-      password: password,
-      deviceName: _deviceName,
-    );
-    return _persistAuthResponse(response, actionName: 'loginWithPassword');
-  }
-
-  @override
-  Future<AuthResponseDTO> registerWithPassword({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? name,
-    String? gender,
-  }) async {
-    final response = await _remoteDS.register(
-      channel: channel,
-      phone: channel == 'phone' ? phone?.toApiPhone() : null,
-      email: channel == 'email' ? email?.trim() : null,
-      password: password,
-      name: name?.trim(),
-      gender: gender,
-      deviceName: _deviceName,
-    );
-    return _persistAuthResponse(response, actionName: 'registerWithPassword');
-  }
-
-  @override
   Future<void> syncGuestLists({
     required List<Map<String, dynamic>> cart,
     required List<String> favorites,
@@ -208,6 +159,24 @@ final class AuthRepository implements IAuthRepository {
   }) async {
     if (cart.isEmpty && favorites.isEmpty && looks.isEmpty) return;
     await _remoteDS.syncGuestLists(cart: cart, favorites: favorites, looks: looks);
+  }
+
+  @override
+  Future<void> syncPushToken({String? token}) async {
+    final normalized = (token ?? _authDao.deviceToken.value)?.trim();
+    if (normalized == null || normalized.isEmpty) return;
+    if (token != null && token.trim().isNotEmpty) {
+      await _authDao.deviceToken.setValue(normalized);
+    }
+    final platform = _pushPlatform;
+    if (!isAuthenticated || platform == null) return;
+    await _remoteDS.registerPushToken(token: normalized, platform: platform);
+  }
+
+  @override
+  Future<void> deletePushToken() async {
+    if (!isAuthenticated) return;
+    await _remoteDS.deletePushToken();
   }
 
   @override

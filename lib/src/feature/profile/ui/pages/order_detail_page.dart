@@ -7,6 +7,7 @@ import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_detail_cubit.dart';
+import 'package:sartoria/src/feature/profile/ui/widgets/order_cancel_confirm_dialog.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/order_delivery_info_card.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/order_detail_action_bar.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/order_detail_item_row.dart';
@@ -34,6 +35,12 @@ class OrderDetailPage extends StatelessWidget {
 
 class _OrderDetailContent extends StatelessWidget {
   const _OrderDetailContent();
+
+  Future<void> _onCancelTap(BuildContext context, String orderNumber) async {
+    final confirmed = await OrderCancelConfirmDialog.show(context, orderNumber: orderNumber);
+    if (confirmed != true || !context.mounted) return;
+    await context.read<OrderDetailCubit>().cancelOrder();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +162,8 @@ class _OrderDetailContent extends StatelessWidget {
                     OrderDetailActionBar(
                       secondaryLabel: l10n.ordersActionCancel,
                       primaryLabel: l10n.ordersActionContact,
-                      onSecondaryTap: () => context.read<OrderDetailCubit>().cancelOrder(),
+                      isSecondaryLoading: state.isCancelling,
+                      onSecondaryTap: () => _onCancelTap(context, orderNumber),
                       onPrimaryTap: () {},
                     )
                   else if (isDelivered && (canReturn || canReview))

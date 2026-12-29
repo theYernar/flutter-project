@@ -30,7 +30,7 @@ class OrderSuccessPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.localized;
-    final orderNumber = '${order['order_number'] ?? '78412'}';
+    final orderNumber = '${order['order_number'] ?? '—'}';
     final totalQuantity = (order['total_quantity'] as int?) ?? 0;
     final total = (order['total'] as num?) ?? 0;
     final currency = '${order['currency'] ?? '₸'}';

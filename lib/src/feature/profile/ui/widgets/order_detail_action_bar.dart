@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/bouncy_button.dart';
@@ -10,6 +11,7 @@ class OrderDetailActionBar extends StatelessWidget {
     required this.primaryLabel,
     required this.onSecondaryTap,
     required this.onPrimaryTap,
+    this.isSecondaryLoading = false,
     super.key,
   });
 
@@ -17,6 +19,7 @@ class OrderDetailActionBar extends StatelessWidget {
   final String primaryLabel;
   final VoidCallback onSecondaryTap;
   final VoidCallback onPrimaryTap;
+  final bool isSecondaryLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +39,7 @@ class OrderDetailActionBar extends StatelessWidget {
           Expanded(
             child: BouncyButton(
               onTap: () {
+                if (isSecondaryLoading) return;
                 HapticFeedback.selectionClick();
                 onSecondaryTap();
               },
@@ -47,12 +51,14 @@ class OrderDetailActionBar extends StatelessWidget {
                   border: Border.all(color: AppColors.black, width: 1.2),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  secondaryLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.fs15w500.copyWith(color: AppColors.black),
-                ),
+                child: isSecondaryLoading
+                    ? const CupertinoActivityIndicator(color: AppColors.black)
+                    : Text(
+                        secondaryLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.fs15w500.copyWith(color: AppColors.black),
+                      ),
               ),
             ),
           ),

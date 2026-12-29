@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_button.dart';
+import 'package:sartoria/src/core/presentation/widgets/dialogs/app_toaster.dart';
 import 'package:sartoria/src/core/presentation/widgets/indicators/smart_refresh.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
@@ -45,7 +46,17 @@ class _FavoritePageContent extends StatelessWidget {
           child: BlocListener<AppBloc, AppState>(
             listenWhen: (prev, curr) => (prev is AppAuthenticated) != (curr is AppAuthenticated),
             listener: (context, _) => context.read<FavoriteCubit>().loadFavorites(),
-            child: BlocBuilder<FavoriteCubit, FavoriteState>(
+            child: BlocConsumer<FavoriteCubit, FavoriteState>(
+              listenWhen: (prev, curr) =>
+                  curr.hasLoaded &&
+                  curr.failureMessage != null &&
+                  curr.failureMessage != prev.failureMessage,
+              listener: (context, state) {
+                final message = state.failureMessage;
+                if (message == null || message.isEmpty) return;
+                HapticFeedback.lightImpact();
+                AppToaster.showError(context, message: message);
+              },
               builder: (context, state) {
                 final cubit = context.read<FavoriteCubit>();
 
@@ -121,6 +132,7 @@ class _ItemsTabContent extends StatelessWidget {
         priceDropCount: state.priceDropCount,
         isSelectionMode: state.isSelectionMode,
         selectedIds: state.selectedIds,
+        unfavoritedIds: state.unfavoritedItemIds,
         onItemTap: (item) {
           final id = '${item['id'] ?? ''}';
           if (state.isSelectionMode) {
@@ -133,7 +145,7 @@ class _ItemsTabContent extends StatelessWidget {
           if (state.isSelectionMode) {
             cubit.toggleSelectedId(id);
           } else {
-            cubit.removeItem(id);
+            cubit.toggleItemFavorite(id);
           }
         },
         onAddToCartTap: (item) => FavoriteSizePickerSheet.show(context, item: item),
@@ -175,12 +187,13 @@ class _LooksTabContent extends StatelessWidget {
               look: state.looks[i],
               isSelectionMode: state.isSelectionMode,
               isSelected: state.selectedIds.contains('${state.looks[i]['id'] ?? ''}'),
+              isFavorite: !state.unfavoritedLookIds.contains('${state.looks[i]['id'] ?? ''}'),
               onHeartTap: () {
                 final id = '${state.looks[i]['id'] ?? ''}';
                 if (state.isSelectionMode) {
                   cubit.toggleSelectedId(id);
                 } else {
-                  cubit.removeLook(id);
+                  cubit.toggleLookFavorite(id);
                 }
               },
               onBuyLookTap: () {

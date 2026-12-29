@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:sartoria/src/core/utils/error_message_util.dart';
@@ -6,11 +8,29 @@ import 'package:sartoria/src/feature/cart/data/cart_repository.dart';
 part 'cart_cubit.freezed.dart';
 
 class CartCubit extends Cubit<CartState> {
-  CartCubit({required this._repository}) : super(const CartState());
+  CartCubit({required this._repository}) : super(const CartState()) {
+    _cartChangesSubscription = _repository.cartChanges.listen(_onCartChanged);
+  }
 
   static const int _maxItemQuantity = 20;
 
   final ICartRepository _repository;
+  late final StreamSubscription<Map<String, dynamic>?> _cartChangesSubscription;
+
+  void _onCartChanged(Map<String, dynamic>? payload) {
+    if (isClosed) return;
+    if (payload != null) {
+      _emitCartPayload(payload);
+    } else {
+      loadCart();
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _cartChangesSubscription.cancel();
+    return super.close();
+  }
 
   Future<void> loadCart() async {
     emit(state.copyWith(isLoading: true, failureMessage: null));
@@ -116,15 +136,6 @@ class CartCubit extends Cubit<CartState> {
       return {...item, 'size': newSize};
     }).toList();
     emit(state.copyWith(items: updated));
-  }
-
-  void applyPromoCode(String code) {
-    final normalized = code.trim().toUpperCase();
-    if (normalized.isEmpty) {
-      clearPromoCode();
-      return;
-    }
-    emit(state.copyWith(promoCode: normalized, discountPercent: 10));
   }
 
   void clearPromoCode() {

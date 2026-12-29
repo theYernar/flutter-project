@@ -7,6 +7,7 @@ import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
 import 'package:sartoria/src/feature/auth/bloc/auth_name_cubit.dart';
+import 'package:sartoria/src/feature/auth/model/app_settings_dto.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_consent_checkbox.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_header.dart';
@@ -14,6 +15,7 @@ import 'package:sartoria/src/feature/auth/ui/widgets/auth_labeled_field.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_legal_sheet.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_primary_button.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_step_heading.dart';
+import 'package:sartoria/src/feature/product/ui/widgets/info_page_sheet.dart';
 
 @RoutePage()
 class AuthNamePage extends StatelessWidget {
@@ -70,7 +72,12 @@ class _AuthNamePageContentState extends State<_AuthNamePageContent> {
     context.router.popUntilRoot();
   }
 
-  void _openLegalSheet(String title) {
+  void _openLegalSheet({required String pageKey, required String title}) {
+    final slug = context.repository.authRepository.cachedSettings?.pageSlug(pageKey);
+    if (slug != null && slug.isNotEmpty) {
+      InfoPageSheet.show(context, slug: slug, fallbackTitle: title);
+      return;
+    }
     AuthLegalSheet.show(context, title: title, body: context.localized.authLegalPlaceholderBody);
   }
 
@@ -125,8 +132,10 @@ class _AuthNamePageContentState extends State<_AuthNamePageContent> {
                             isChecked: state.isConsentAccepted,
                             hasError: state.showConsentError,
                             onToggle: () => context.read<AuthNameCubit>().toggleConsent(),
-                            onTermsTap: () => _openLegalSheet(l10n.authTermsTitle),
-                            onPrivacyTap: () => _openLegalSheet(l10n.authPrivacyTitle),
+                            onTermsTap: () =>
+                                _openLegalSheet(pageKey: 'terms', title: l10n.authTermsTitle),
+                            onPrivacyTap: () =>
+                                _openLegalSheet(pageKey: 'privacy', title: l10n.authPrivacyTitle),
                           ),
                           if (state.submitErrorMessage != null) ...[
                             const Gap(AppGaps.md),

@@ -1,5 +1,7 @@
 import 'package:sartoria/src/core/utils/extensions/string_extension.dart';
 import 'package:sartoria/src/core/utils/refined_logger.dart';
+import 'package:sartoria/src/feature/auth/data/auth_repository.dart';
+import 'package:sartoria/src/feature/auth/model/app_settings_dto.dart';
 import 'package:sartoria/src/feature/product/data/product_dto_mapper.dart';
 import 'package:sartoria/src/feature/product/data/product_remote_ds.dart';
 import 'package:sartoria/src/feature/product/model/product_dto.dart';
@@ -20,9 +22,10 @@ abstract interface class IProductRepository {
 }
 
 final class ProductRepositoryImpl implements IProductRepository {
-  const ProductRepositoryImpl({required this._remoteDS});
+  const ProductRepositoryImpl({required this._remoteDS, this._authRepository});
 
   final IProductRemoteDS _remoteDS;
+  final IAuthRepository? _authRepository;
 
   @override
   Future<ProductDTO> getProductBySlug(String slug) => _remoteDS.getProductBySlug(slug);
@@ -104,7 +107,8 @@ final class ProductRepositoryImpl implements IProductRepository {
 
   Future<InfoPageDTO?> _fetchDeliveryPageSafely() async {
     try {
-      return await _remoteDS.getPageBySlug('demo-delivery');
+      final slug = _authRepository?.cachedSettings?.pageSlug('delivery') ?? 'demo-delivery';
+      return await _remoteDS.getPageBySlug(slug);
     } on Object catch (error, stackTrace) {
       logger.warn('Failed to fetch delivery info page', error: error, stackTrace: stackTrace);
       return null;

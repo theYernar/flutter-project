@@ -7,6 +7,8 @@ class CheckoutLabeledInput extends StatefulWidget {
     required this.label,
     required this.controller,
     required this.hintText,
+    this.leadingPrefix,
+    this.hasError = false,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.sentences,
     this.textInputAction,
@@ -19,6 +21,8 @@ class CheckoutLabeledInput extends StatefulWidget {
   final String label;
   final TextEditingController controller;
   final String hintText;
+  final String? leadingPrefix;
+  final bool hasError;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
@@ -55,6 +59,17 @@ class _CheckoutLabeledInputState extends State<CheckoutLabeledInput> {
 
   @override
   Widget build(BuildContext context) {
+    final borderColor = widget.hasError
+        ? AppColors.saleAccent
+        : _isFocused
+        ? AppColors.homeTextPrimary
+        : AppColors.homeSearchChipBorder;
+    final borderWidth = widget.hasError
+        ? 1.5
+        : _isFocused
+        ? 1.3
+        : 1.0;
+
     return GestureDetector(
       onTap: _focusNode.requestFocus,
       behavior: HitTestBehavior.opaque,
@@ -64,10 +79,7 @@ class _CheckoutLabeledInputState extends State<CheckoutLabeledInput> {
         decoration: BoxDecoration(
           color: AppColors.homeBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: _isFocused ? AppColors.homeTextPrimary : AppColors.homeSearchChipBorder,
-            width: _isFocused ? 1.3 : 1,
-          ),
+          border: Border.all(color: borderColor, width: borderWidth),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,37 +95,59 @@ class _CheckoutLabeledInputState extends State<CheckoutLabeledInput> {
               ),
             ),
             const Gap(4),
-            TextField(
-              controller: widget.controller,
-              focusNode: _focusNode,
-              keyboardType: widget.keyboardType,
-              textCapitalization: widget.textCapitalization,
-              textInputAction: widget.textInputAction,
-              inputFormatters: widget.inputFormatters,
-              obscureText: widget.obscureText,
-              onChanged: widget.onChanged,
-              cursorColor: AppColors.brandBrown,
-              style: const TextStyle(
-                color: AppColors.homeTextPrimary,
-                fontSize: 15.5,
-                fontWeight: FontWeight.w400,
-                height: 1.25,
-              ),
-              decoration: InputDecoration(
-                isCollapsed: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                hintText: widget.hintText,
-                hintStyle: const TextStyle(
-                  color: AppColors.homeSearchHint,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w400,
-                  height: 1.25,
+            Row(
+              children: [
+                if (widget.leadingPrefix != null)
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: widget.controller,
+                    builder: (_, value, _) {
+                      final isActive = _isFocused || value.text.isNotEmpty;
+                      return Text(
+                        widget.leadingPrefix!,
+                        style: TextStyle(
+                          color: isActive ? AppColors.homeTextPrimary : AppColors.homeActionLink,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.25,
+                        ),
+                      );
+                    },
+                  ),
+                Expanded(
+                  child: TextField(
+                    controller: widget.controller,
+                    focusNode: _focusNode,
+                    keyboardType: widget.keyboardType,
+                    textCapitalization: widget.textCapitalization,
+                    textInputAction: widget.textInputAction,
+                    inputFormatters: widget.inputFormatters,
+                    obscureText: widget.obscureText,
+                    onChanged: widget.onChanged,
+                    cursorColor: AppColors.brandBrown,
+                    style: const TextStyle(
+                      color: AppColors.homeTextPrimary,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w400,
+                      height: 1.25,
+                    ),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                      hintText: widget.hintText,
+                      hintStyle: const TextStyle(
+                        color: AppColors.homeSearchHint,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),

@@ -23,11 +23,12 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     emit(state.copyWith(isLoading: true, failureMessage: null));
 
     try {
-      final result = await _repository.getProductDetail(
-        productId: productId,
-        initialProduct: initialProduct,
-      );
+      final results = await Future.wait<Object?>([
+        _repository.getProductDetail(productId: productId, initialProduct: initialProduct),
+        _favoriteRepository?.ensureLoaded() ?? Future<void>.value(),
+      ]);
       if (isClosed) return;
+      final result = results[0]! as Map<String, dynamic>;
 
       final colors = (result['colors'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
@@ -155,6 +156,11 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
 
   void incrementCartCount() {
     emit(state.copyWith(cartCount: state.cartCount + 1));
+  }
+
+  void clearActionError() {
+    if (state.actionErrorMessage == null) return;
+    emit(state.copyWith(actionErrorMessage: null));
   }
 
   int? _resolveSelectedVariantId(Map<String, dynamic> data) {

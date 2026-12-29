@@ -95,9 +95,16 @@ class _ProfileOrdersContent extends StatelessWidget {
                                 final order = visibleOrders[index];
                                 return ProfileOrderListCard(
                                   order: order,
-                                  onTap: () => context.router.push(OrderDetailRoute(order: order)),
-                                  onRateTap: () =>
-                                      context.router.push(OrderReviewRoute(order: order)),
+                                  onTap: () async {
+                                    await context.router.push(OrderDetailRoute(order: order));
+                                    if (!context.mounted) return;
+                                    await cubit.loadOrders();
+                                  },
+                                  onRateTap: () async {
+                                    await context.router.push(OrderReviewRoute(order: order));
+                                    if (!context.mounted) return;
+                                    await cubit.loadOrders();
+                                  },
                                 );
                               },
                             ),

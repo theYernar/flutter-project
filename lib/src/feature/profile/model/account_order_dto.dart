@@ -1,7 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:sartoria/src/feature/cart/model/order_dto.dart';
 
 part 'account_order_dto.freezed.dart';
 part 'account_order_dto.g.dart';
+
+String? _stringFromDynamic(Object? value) => value?.toString();
 
 @freezed
 sealed class PaginatedAccountOrdersDTO with _$PaginatedAccountOrdersDTO {
@@ -23,10 +26,13 @@ sealed class AccountOrderDTO with _$AccountOrderDTO {
   const factory AccountOrderDTO({
     int? id,
     String? reference,
-    String? orderNumber,
-    String? number,
+    // ignore: invalid_annotation_target
+    @JsonKey(fromJson: _stringFromDynamic) String? orderNumber,
+    // ignore: invalid_annotation_target
+    @JsonKey(fromJson: _stringFromDynamic) String? number,
     String? status,
     String? statusLabel,
+    bool? finished,
     num? total,
     num? deliveryFee,
     String? currency,
@@ -35,12 +41,14 @@ sealed class AccountOrderDTO with _$AccountOrderDTO {
     String? email,
     String? address,
     String? comment,
+    OrderRecipientDTO? recipient,
     bool? canCancel,
     bool? canReturn,
     String? returnUntil,
     String? createdAt,
     String? updatedAt,
     List<AccountOrderItemDTO>? items,
+    List<AccountOrderStatusStepDTO>? history,
     List<AccountOrderStatusStepDTO>? timeline,
     List<AccountOrderStatusStepDTO>? statusHistory,
   }) = _AccountOrderDTO;

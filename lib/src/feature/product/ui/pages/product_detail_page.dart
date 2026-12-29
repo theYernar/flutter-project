@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_button.dart';
+import 'package:sartoria/src/core/presentation/widgets/dialogs/app_toaster.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/feature/auth/model/app_settings_dto.dart';
 import 'package:sartoria/src/feature/product/bloc/product_detail_cubit.dart';
 import 'package:sartoria/src/feature/product/ui/widgets/info_page_sheet.dart';
 import 'package:sartoria/src/feature/product/ui/widgets/product_added_to_cart_sheet.dart';
@@ -96,7 +98,16 @@ class _ProductDetailContent extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.homeBg,
-        body: BlocBuilder<ProductDetailCubit, ProductDetailState>(
+        body: BlocConsumer<ProductDetailCubit, ProductDetailState>(
+          listenWhen: (prev, curr) =>
+              curr.actionErrorMessage != null && curr.actionErrorMessage != prev.actionErrorMessage,
+          listener: (context, state) {
+            final message = state.actionErrorMessage;
+            if (message == null || message.isEmpty) return;
+            HapticFeedback.lightImpact();
+            AppToaster.showError(context, message: message);
+            context.read<ProductDetailCubit>().clearActionError();
+          },
           builder: (context, state) {
             final data = state.data;
 
@@ -147,11 +158,18 @@ class _ProductDetailContent extends StatelessWidget {
                                   context.read<ProductDetailCubit>().selectColor(colorId),
                               onSizeSelected: (size) =>
                                   context.read<ProductDetailCubit>().selectSize(size),
-                              onSizeGuideTap: () => InfoPageSheet.show(
-                                context,
-                                slug: 'size-guide',
-                                fallbackTitle: context.localized.productSizeGuide,
-                              ),
+                              onSizeGuideTap: () {
+                                final slug =
+                                    context.repository.authRepository.cachedSettings?.pageSlug(
+                                      'size-guide',
+                                    ) ??
+                                    'size-guide';
+                                InfoPageSheet.show(
+                                  context,
+                                  slug: slug,
+                                  fallbackTitle: context.localized.productSizeGuide,
+                                );
+                              },
                               onTryAiTap: () {},
                             ),
                             const Gap(8),
@@ -169,6 +187,7 @@ class _ProductDetailContent extends StatelessWidget {
                   child: ProductStickyCartBar(
                     price: price,
                     currency: currency,
+                    isLoading: state.isAddingToCart,
                     onAddToCartTap: () => _handleAddToCart(context, state),
                   ),
                 ),

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_orders_cubit.dart';
-import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_detail_page.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_order_list_card.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_orders_empty_view.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_orders_tabs.dart';
 
 import 'helpers/fake_repositories.dart';
+import 'helpers/profile_test_fixtures.dart';
 
 Widget _wrap(Widget child) => wrapWithTestApp(child);
 
@@ -153,6 +153,33 @@ void main() {
       expect(find.text('Вернуть'), findsOneWidget);
       expect(find.text('Оценить'), findsOneWidget);
       expect(find.text('Оформлен'), findsNothing);
+    });
+
+    testWidgets('shows confirmation alert before cancelling an active order', (tester) async {
+      await tester.pumpWidget(_wrap(OrderDetailPage(order: mockOrders[0])));
+      await tester.pump();
+
+      await tester.tap(find.text('Отменить'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Отменить заказ № 78412?'), findsOneWidget);
+      expect(find.text('Отменить заказ'), findsOneWidget);
+      expect(find.text('Оставить'), findsOneWidget);
+
+      await tester.tap(find.text('Оставить'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Отменить заказ № 78412?'), findsNothing);
+      expect(find.text('Отменить'), findsOneWidget);
+
+      await tester.tap(find.text('Отменить'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Отменить заказ'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Отменить заказ № 78412?'), findsNothing);
+      expect(find.text('Отменить'), findsNothing);
     });
   });
 }

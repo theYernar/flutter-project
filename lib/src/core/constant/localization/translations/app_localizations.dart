@@ -430,6 +430,36 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get ordersActionCancel;
 
+  /// No description provided for @ordersCancelDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order #{number}?'**
+  String ordersCancelDialogTitle(String number);
+
+  /// No description provided for @ordersCancelDialogTitlePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order?'**
+  String get ordersCancelDialogTitlePlain;
+
+  /// No description provided for @ordersCancelDialogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. If you change your mind, you will need to place a new order.'**
+  String get ordersCancelDialogSubtitle;
+
+  /// No description provided for @ordersCancelDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get ordersCancelDialogConfirm;
+
+  /// No description provided for @ordersCancelDialogKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get ordersCancelDialogKeep;
+
   /// No description provided for @ordersActionContact.
   ///
   /// In en, this message translates to:
@@ -2158,54 +2188,6 @@ abstract class AppLocalizations {
   /// **'The full document text is available at elemento78.kz.'**
   String get authLegalPlaceholderBody;
 
-  /// No description provided for @authTabSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get authTabSignIn;
-
-  /// No description provided for @authTabRegister.
-  ///
-  /// In en, this message translates to:
-  /// **'Register'**
-  String get authTabRegister;
-
-  /// No description provided for @authPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get authPasswordLabel;
-
-  /// No description provided for @authPasswordErrorEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your password'**
-  String get authPasswordErrorEmpty;
-
-  /// No description provided for @authPasswordErrorShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters'**
-  String get authPasswordErrorShort;
-
-  /// No description provided for @authPasswordLoginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your phone number and password to sign in.'**
-  String get authPasswordLoginSubtitle;
-
-  /// No description provided for @authPasswordRegisterSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create an account with your phone number and password.'**
-  String get authPasswordRegisterSubtitle;
-
-  /// No description provided for @authSignInButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get authSignInButton;
-
   /// No description provided for @clubTierTermsPending.
   ///
   /// In en, this message translates to:
@@ -2223,6 +2205,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maximum {count} available'**
   String cartItemMaxQuantityExceeded(int count);
+
+  /// No description provided for @contactCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get contactCopied;
+
+  /// No description provided for @contactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get contactPhoneLabel;
+
+  /// No description provided for @contactBoutiqueAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Boutique address'**
+  String get contactBoutiqueAddress;
+
+  /// No description provided for @contactWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get contactWhatsapp;
+
+  /// No description provided for @contactTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get contactTelegram;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

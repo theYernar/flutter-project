@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/presentation/widgets/bottom_sheet/filter_bottom_sheet.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_button.dart';
+import 'package:sartoria/src/core/presentation/widgets/dialogs/app_toaster.dart';
 import 'package:sartoria/src/core/presentation/widgets/indicators/smart_refresh.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
@@ -36,6 +37,7 @@ class CatalogCategoryPage extends StatelessWidget implements AutoRouteWrapper {
         BlocProvider(
           create: (context) => CatalogCategoryCubit(
             repository: context.repository.catalogRepository,
+            favoriteRepository: context.repository.favoriteRepository,
             categoryId: categoryId,
             section: section,
           )..loadProducts(),
@@ -83,7 +85,17 @@ class _CatalogCategoryContent extends StatelessWidget {
                 },
               ),
               Expanded(
-                child: BlocBuilder<CatalogCategoryCubit, CatalogCategoryState>(
+                child: BlocConsumer<CatalogCategoryCubit, CatalogCategoryState>(
+                  listenWhen: (prev, curr) =>
+                      curr.actionErrorMessage != null &&
+                      curr.actionErrorMessage != prev.actionErrorMessage,
+                  listener: (context, state) {
+                    final message = state.actionErrorMessage;
+                    if (message == null || message.isEmpty) return;
+                    HapticFeedback.lightImpact();
+                    AppToaster.showError(context, message: message);
+                    context.read<CatalogCategoryCubit>().clearActionError();
+                  },
                   builder: (context, state) {
                     final data = state.data;
 

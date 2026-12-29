@@ -1,105 +1,142 @@
-# Требования к бэкенду (ELEMENTO API v1)
+# Задачи для бэкенда — закрытие недостающих данных и API (ELEMENTO API v1)
 
-Мобильное приложение подключено к спецификации `ELEMENTO-API-mobile.pdf` (базовый стенд `http://89.35.124.191:8081`, префикс `/api/v1`).
+Все основные разделы мобильного приложения (**Главная, Каталог, Карточка товара, Избранное/Образы, Корзина, Оформление заказа, Профиль, Мои заказы, Адреса, Возвраты, Отзывы, Elemento Club, Настройки, SMS-авторизация, Push-токены**) уже подключены к `http://89.35.124.191:8081/api/v1`.
 
-Ниже перечислено, что нужно со стороны бэкенда для полного запуска и сквозного тестирования приложения.
+Ниже — конкретный список доработок со стороны бэкенда (по приоритетам `P0` → `P1` → `P2`), чтобы полностью убрать оставшиеся моки/фолбэки и вывести приложение в продакшн.
 
 ---
 
-## 1. P0 — Эндпоинты из спецификации, которые сейчас отдают `404` на стенде
+## P0 — Обязательно до релиза
 
-В приложении эти запросы уже реализованы (сейчас стоят безопасные fallback-обработчики на `404`). Нужно выкатить их на стенд и проверить контракты:
 
-### 1.1. Конфигурация приложения
-- `GET /api/v1/settings`
-  - Ожидаемые поля: `sign_in` (`sms`, `password`), `contact_phone`, `return_days`, `return_reasons` (`[{key, label}]`), `return_handovers` (`[{key, label}]`), `review_fits` (`[{key, label}]`), `pages`.
-  - **Важно:** приложение определяет режим экрана входа по `sign_in.sms`. Пока `sign_in.sms == false` (или `404`), показывается вход/регистрация по паролю; при `sign_in.sms == true` автоматически включается SMS-флоу.
+### 2. Заполнить конфиг `GET /api/v1/settings` и инфо-страницы `GET /api/v1/pages/{slug}`
+- Заполнить ненулевыми значениями в `GET /api/v1/settings`:
+  - `boutique_address` — адрес бутика для самовывоза и возврата;
+  - `contact_phone`, `whatsapp_url`, `telegram_url` — контакты для связи со стилистом, записи на примерку и кнопки «Связаться» в заказе;
+  - `pages`:
+    ```json
+    {
+      "terms": "terms",
+      "privacy": "privacy",
+      "delivery": "delivery",
+      "size_guide": "size-guide"
+    }
+    ```
+- Наполнить соответствующие страницы в `GET /api/v1/pages/{slug}`.
 
-### 1.2. SMS-авторизация и смена номера телефона
-- `POST /api/v1/auth/phone` — `{ "phone": "+7701..." }` → `{ "resend_in", "code_length", "phone" }`
-- `POST /api/v1/auth/phone/verify` — `{ "phone", "code", "device_name" }` → `{ "registered": true, "token", "customer" }` или `{ "registered": false, "registration_token" }`
-- `POST /api/v1/auth/phone/register` — `{ "registration_token", "name", "terms": true, "device_name" }` → `{ "token", "customer" }`
-- `POST /api/v1/account/phone` — отправка SMS-кода на новый номер
-- `POST /api/v1/account/phone/verify` — подтверждение и выдача нового Bearer-токена (приложение заменяет старый токен на новый)
-- **Провайдер SMS:** для теста на стенде достаточно либо подключённого SMS-шлюза, либо тестового режима (например, фиксированный код для тестовых номеров) + `sign_in.sms: true`.
+---
 
-### 1.3. Elemento Club (лояльность и бонусы)
-- `GET /api/v1/account/club` — `balance`, `purchases`, `level`, `next_level` (`null` на максимальном уровне), `remaining`, `progress`, `levels` (`name`, `min_total`, `cashback_percent`, `perks`). При `min_total == null` приложение показывает «Условия уточняются».
-- `GET /api/v1/account/club/history?page=1` — пагинация по 20 записей (`title`, `amount` со знаком `-` при списании, `created_at` в UTC).
+## P1 — Закрыть моки в оформлении заказа (Checkout)
 
-### 1.4. Возвраты
-- `GET /api/v1/account/returns` — список возвратов клиента (`reference`, `status`, `status_label`, `refund_amount`, `created_at`, `items`).
-- `GET /api/v1/account/returns/{reference}` — детали возврата.
-- `POST /api/v1/account/orders/{reference}/returns` — тело:
+Сейчас временные слоты, способы оплаты и тестовые карты захардкожены в `lib/src/feature/cart/data/cart_mock_data.dart`.
+
+### 4. Конфиг оформления заказа: доставка, слоты, бутики и расчёт стоимости
+Добавить `GET /api/v1/checkout/config` (или `POST /api/v1/checkout/calculate` с адресом и корзиной):
+```json
+{
+  "data": {
+    "delivery_fee": 0,
+    "free_delivery_from": 50000,
+    "boutiques": [
+      {
+        "id": "almaty_esentai",
+        "name": "Бутик Elemento78",
+        "address": "Алматы, пр. Достык, 134"
+      }
+    ],
+    "delivery_slots": [
+      { "id": "tomorrow_10_14", "label": "Завтра, 10–14" },
+      { "id": "tomorrow_14_18", "label": "Завтра, 14–18" }
+    ],
+    "pickup_slots": [
+      { "id": "today_16_20", "label": "Сегодня, 16–20" },
+      { "id": "tomorrow_10_14", "label": "Завтра, 10–14" }
+    ],
+    "payment_methods": [
+      { "id": "apple_pay", "title": "Apple Pay", "subtitle": "Face ID или Touch ID" },
+      { "id": "card_online", "title": "Картой онлайн", "subtitle": "Visa, Mastercard" },
+      { "id": "cash_on_delivery", "title": "При получении", "subtitle": "Картой или наличными курьеру" }
+    ]
+  }
+}
+```
+
+Расширить запросы `POST /api/v1/account/orders` и `POST /api/v1/orders`, чтобы принимали и сохраняли:
+- `delivery_method`: `"courier"` | `"pickup"`
+- `delivery_slot_id`: `string`
+- `payment_method`: `"card_online"` | `"apple_pay"` | `"cash_on_delivery"`
+- `card_id`: `string | int` (опционально, если выбрана сохранённая карта)
+- `promo_code`: `string` (опционально)
+- `use_bonuses`: `int` (опционально, количество бонусов к списанию)
+
+Расширить ответы `GET /api/v1/account/orders` и `GET /api/v1/account/orders/{reference}` полями:
+- `delivery_method`, `delivery_slot_label`, `delivery_fee`
+- `payment_method`, `payment_card_last4`
+- `receipt_url` — ссылка или PDF для кнопки **«Электронный чек»** в деталях доставленного заказа.
+
+### 5. Онлайн-оплата и сохранённые карты
+Интегрировать платёжный шлюз (CloudPayments / Freedom Pay / Kaspi / Halyk Epay):
+- `GET /api/v1/account/cards` — список токенизированных карт:
   ```json
   {
-    "items": [{ "item_id": 1, "quantity": 1 }],
-    "reason": "size",
-    "handover": "courier"
+    "data": [
+      {
+        "id": "card_1",
+        "brand": "visa",
+        "last4": "4417",
+        "expiry": "08/28",
+        "is_primary": true
+      }
+    ]
   }
   ```
-  *(В `item_id` приложение передаёт `items[].id` из заказа, не `variant_id`.)*
+- `POST /api/v1/account/cards` — привязка карты (или выдача URL/токена платёжного шлюза для привязки).
+- `DELETE /api/v1/account/cards/{id}` — удаление сохранённой карты.
+- `PATCH /api/v1/account/cards/{id}/primary` — выбор основной карты.
+- В ответе `POST /api/v1/account/orders` / `POST /api/v1/orders` — статус и параметры оплаты (`payment_status`, `payment_url` / 3DS при необходимости) + вебхук обновления статуса заказа.
 
-### 1.5. Отзывы
-- `GET /api/v1/products/{slug}/reviews?page=1` — `rating` (средняя оценка или `null`), `data` (по 10 на страницу: `id`, `author`, `rating`, `fit`, `body`, `photo_url`, `created_at`).
-- `POST /api/v1/account/orders/{reference}/items/{id}/review` — JSON или `multipart/form-data`:
-  - `rating` (1..5, обязательно)
-  - `fit` (`small` | `true` | `large`, опционально)
-  - `body` (до 2000 символов, опционально)
-  - `photo` (файл JPEG/PNG/WebP до 10 МБ и 16 МП, опционально; ошибка чтения фото в `errors.media`)
-
-### 1.6. Настройки аккаунта (проверить наличие на стенде)
-- `GET /api/v1/account/notifications` и `PATCH /api/v1/account/notifications`
-- `PUT /api/v1/account/password` (`current_password`, `password`, `password_confirmation` → `204`)
-- `DELETE /api/v1/account` с JSON-телом `{ "understood": true }` → `204`
-- `POST /api/v1/account/guest-lists` — однократный мердж гостевой корзины, избранного и образов после входа (`{ "cart": [...], "favorites": [...], "looks": [...] }`)
+### 6. Промокоды и списание бонусов
+- `POST /api/v1/account/cart/promo` (`{ "code": "WELCOME10" }`) и `DELETE /api/v1/account/cart/promo` — проверка/применение промокода и возврат `promo_code`, `discount_amount`, `discount_percent` и пересчитанного `total` в ответе корзины.
+- Поддержка списания бонусов Elemento Club при расчёте и оформлении заказа + возврат максимально допустимой суммы списания.
 
 ---
 
-## 2. P1 — Инфраструктура и тестовые данные для QA
+## P2 — Закрыть моки в ИИ-примерочной («Подборка») и мелкие фолбэки
 
-1. **HTTPS и домен для мобильных сборок:**
-   - Сейчас используется `http://89.35.124.191:8081`. Для TestFlight / App Store / Google Play (без ослабления ATS/cleartext) нужен HTTPS-домен с валидным SSL-сертификатом.
-2. **Тестовый аккаунт с предзаполненными данными на стенде:**
-   - 1 активный заказ (`status: "new"` или `"processing"`, `can_cancel: true`) — для проверки отмены и таймлайна.
-   - 1 доставленный заказ (`status: "completed"`, `can_return: true`, `return_until`, `items[].returnable_quantity >= 1`, `items[].can_review: true`) — для сквозной проверки возврата и отправки отзыва с фото.
-   - Начисленные бонусы и хотя бы 2–3 операции в `/account/club/history` (начисление и списание).
-3. **Информационные страницы (`GET /api/v1/pages/{slug}`):**
-   - Убедиться, что на стенде заполнены slug'и: таблица размеров (`size-guide`), доставка и возврат (`demo-delivery` или актуальный slug из `GET /settings`), пользовательское соглашение и политика конфиденциальности.
-4. **Единый формат ошибок:**
-   - `422`: русские тексты валидации в `errors.<field>[0]` (приложение выводит их прямо под нужными полями, не показывая техническое поле `message`).
-   - `429`: заголовок `Retry-After` в секундах (для таймера повторной отправки SMS).
-   - `401`: при невалидном/отозванном токене (приложение автоматически очищает сессию и разлогинивает пользователя).
-   - Все даты/время отдавать в ISO-8601 UTC (приложение переводит в Almaty UTC+5), `birth_date` принимать и отдавать в `YYYY-MM-DD`.
+### 7. ИИ-примерочная (вкладка «Подборка» и кнопка «Примерить с ИИ» на товаре)
+Сейчас полностью работает на моках (`lib/src/feature/selection/data/selection_mock_data.dart`):
+- `GET /api/v1/selection` — список доступных для примерки вещей:
+  ```json
+  {
+    "data": {
+      "onboarding_image_url": "https://...",
+      "recommended_size": "S",
+      "garments": [
+        {
+          "id": "garment_1",
+          "product_slug": "demo-dress-midi",
+          "title": "Платье миди",
+          "price": 54900,
+          "currency": "KZT",
+          "image_url": "https://...",
+          "sizes": [{ "label": "S", "in_stock": true }]
+        }
+      ]
+    }
+  }
+  ```
+- `POST /api/v1/selection/try-on` (`multipart/form-data`: `garment_id` / `product_slug`, `photo` пользователя) → `{ "job_id": "...", "status": "queued" | "processing" | "ready", "result_image_url": "..." }`.
+- `GET /api/v1/selection/try-on/{job_id}` — проверка статуса генерации и URL готового изображения.
+
+### 8. Мелкие поля и улучшения существующих API
+- **`GET /api/v1/account/club`**: добавить поле `background_url` для фона карточки лояльности (сейчас используется статический Unsplash-фолбэк).
+- **Популярные поисковые запросы**: добавить `GET /api/v1/search/popular` (или поле `popular_queries` в `GET /api/v1/settings`), чтобы убрать захардкоженные `['платье', 'жакет', 'джемпер']`.
+- **Мультиязычность (`Accept-Language`)**: если нужно переводить каталог, категории, статусы заказов и инфо-страницы на `kk` и `en` — поддержать заголовок `Accept-Language: ru | kk | en`.
+
 
 ---
 
-## 3. P2 — Новые API для экранов, которые сейчас работают на моках (следующая итерация)
-
-Эти экраны и UI-элементы уже свёрстаны в приложении, но в текущей версии API v1 для них нет эндпоинтов (по разделу *«Чего пока нет»* в PDF):
-
-1. **Онлайн-оплата и карты (экраны «Способы оплаты», «Добавить карту», чекаут):**
-   - Список доступных способов оплаты (`apple_pay`, `card_online`, `cash_on_delivery` и т.д.).
-   - Список сохранённых карт, добавление/удаление карты (интеграция с платёжным провайдером / токенизация).
-   - Инициация оплаты заказа, статус оплаты, обработка неуспешной оплаты.
-   - Ссылка или PDF для кнопки **«Электронный чек»** в деталях доставленного заказа.
-2. **Доставка и самовывоз (экран «Оформление заказа»):**
-   - Расчёт стоимости доставки по адресу/корзине.
-   - Доступные временные слоты доставки и самовывоза.
-   - Список бутиков / адресов самовывоза.
-3. **Промокоды (экран «Корзина»):**
-   - Проверка и применение промокода к корзине (сейчас скидка 10% считается локально для демо).
-4. **Списание бонусов:**
-   - Возможность указать сумму списания бонусов при оформлении заказа (`POST /api/v1/account/orders`).
-5. **Восстановление пароля:**
-   - Если вход по паролю остаётся в продакшене — нужен флоу сброса пароля.
-6. **Push-уведомления:**
-   - Регистрация/удаление push-токена устройства (FCM / APNs) + отправка уведомлений по темам из `/account/notifications`.
-7. **ИИ-примерочная (вкладка «Подборка» + кнопка «Примерить с ИИ» на товаре):**
-   - Подборка доступных для примерки вещей.
-   - Загрузка фото пользователя и генерация результата примерки (асинхронная задача / статус готовности / итоговое изображение).
-8. **Сервисы бутика (раздел «Профиль»):**
-   - Чат с личным стилистом и статус «Онлайн» (или переход в WhatsApp/Telegram по ссылке из `GET /settings`).
-   - Запись на примерку в бутике (выбор бутика, даты/времени, комментария или контакт из `GET /settings`).
-9. **Мультиязычный контент (при необходимости):**
-   - Сейчас сервер отдаёт тексты только на русском; если потребуется полная локализация каталога/статусов на `kk` и `en`, понадобится поддержка заголовка `Accept-Language`.
+## Чек-лист тестовых данных для QA на стенде
+- 1 активный заказ (`status: "new"` или `"processing"`, `can_cancel: true`) — для проверки таймлайна и отмены.
+- 1 доставленный заказ (`status: "completed"`, `can_return: true`, `return_until`, `items[].returnable_quantity >= 1`, `items[].can_review: true`) — для сквозной проверки возврата и отзыва с фото.
+- Начисленные бонусы и минимум 2–3 транзакции в `GET /api/v1/account/club/history` (начисление и списание).

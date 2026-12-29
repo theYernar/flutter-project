@@ -9,7 +9,10 @@ import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/feature/auth/model/app_settings_dto.dart';
+import 'package:sartoria/src/feature/product/ui/widgets/info_page_sheet.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_cubit.dart';
+import 'package:sartoria/src/feature/profile/ui/widgets/profile_contact_sheet.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_greeting_section.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_guest_menu_section.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_guest_section.dart';
@@ -95,6 +98,10 @@ class _ProfileGuestBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.localized;
+    final settings = context.repository.authRepository.cachedSettings;
+    final deliverySlug = settings?.pageSlug('delivery');
+
     return SingleChildScrollView(
       padding: EdgeInsets.only(top: 10, bottom: context.viewPadding.bottom + 32),
       child: Column(
@@ -103,9 +110,19 @@ class _ProfileGuestBody extends StatelessWidget {
           ProfileGuestSection(onSignInTap: () => context.router.push(const LoginRoute())),
           const Gap(28),
           ProfileGuestMenuSection(
-            onFittingTap: () {},
-            onDeliveryAndReturnsTap: () {},
-            onContactUsTap: () {},
+            showFitting: settings?.hasContactPhone ?? false,
+            showDeliveryAndReturns: deliverySlug != null && deliverySlug.isNotEmpty,
+            showContactUs: settings?.hasAnyContact ?? false,
+            onFittingTap: () => _showFittingContacts(context, settings),
+            onDeliveryAndReturnsTap: () {
+              if (deliverySlug == null || deliverySlug.isEmpty) return;
+              InfoPageSheet.show(
+                context,
+                slug: deliverySlug,
+                fallbackTitle: l10n.profileDeliveryAndReturns,
+              );
+            },
+            onContactUsTap: () => _showAllContacts(context, settings),
           ),
         ],
       ),
@@ -140,6 +157,7 @@ class _ProfileAuthenticatedBody extends StatelessWidget {
         final orders = (data['orders'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .toList();
+        final settings = context.repository.authRepository.cachedSettings;
         final isStylistOnline = data['stylist_online'] == true;
 
         return SmartRefresh(
@@ -189,8 +207,11 @@ class _ProfileAuthenticatedBody extends StatelessWidget {
                 const Gap(24),
                 ProfileMenuSection(
                   isStylistOnline: isStylistOnline,
-                  onStylistTap: () {},
-                  onFittingTap: () {},
+                  showOnlineStatus: false,
+                  showStylist: settings?.hasStylistContacts ?? false,
+                  showFitting: settings?.hasContactPhone ?? false,
+                  onStylistTap: () => _showStylistContacts(context, settings),
+                  onFittingTap: () => _showFittingContacts(context, settings),
                   onAddressesAndPaymentTap: () => context.router.push(ProfileAddressesRoute()),
                   onReturnsTap: () => context.router.push(ProfileReturnsRoute()),
                 ),
@@ -233,4 +254,76 @@ class _ProfileFailureView extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showStylistContacts(BuildContext context, AppSettingsDTO? settings) {
+  if (settings == null) return;
+  final l10n = context.localized;
+  final items = <ProfileContactItem>[
+    if (settings.hasWhatsapp)
+      ProfileContactItem(
+        icon: Icons.chat_bubble_outline_rounded,
+        label: l10n.contactWhatsapp,
+        value: settings.whatsappUrl!.trim(),
+      ),
+    if (settings.hasTelegram)
+      ProfileContactItem(
+        icon: Icons.send_outlined,
+        label: l10n.contactTelegram,
+        value: settings.telegramUrl!.trim(),
+      ),
+  ];
+  ProfileContactSheet.show(context, title: l10n.profilePersonalStylist, items: items);
+}
+
+void _showFittingContacts(BuildContext context, AppSettingsDTO? settings) {
+  if (settings == null) return;
+  final l10n = context.localized;
+  final items = <ProfileContactItem>[
+    if (settings.hasContactPhone)
+      ProfileContactItem(
+        icon: Icons.phone_outlined,
+        label: l10n.contactPhoneLabel,
+        value: settings.contactPhone!.trim(),
+      ),
+    if (settings.hasBoutiqueAddress)
+      ProfileContactItem(
+        icon: Icons.location_on_outlined,
+        label: l10n.contactBoutiqueAddress,
+        value: settings.boutiqueAddress!.trim(),
+      ),
+  ];
+  ProfileContactSheet.show(context, title: l10n.profileBoutiqueFitting, items: items);
+}
+
+void _showAllContacts(BuildContext context, AppSettingsDTO? settings) {
+  if (settings == null) return;
+  final l10n = context.localized;
+  final items = <ProfileContactItem>[
+    if (settings.hasContactPhone)
+      ProfileContactItem(
+        icon: Icons.phone_outlined,
+        label: l10n.contactPhoneLabel,
+        value: settings.contactPhone!.trim(),
+      ),
+    if (settings.hasWhatsapp)
+      ProfileContactItem(
+        icon: Icons.chat_bubble_outline_rounded,
+        label: l10n.contactWhatsapp,
+        value: settings.whatsappUrl!.trim(),
+      ),
+    if (settings.hasTelegram)
+      ProfileContactItem(
+        icon: Icons.send_outlined,
+        label: l10n.contactTelegram,
+        value: settings.telegramUrl!.trim(),
+      ),
+    if (settings.hasBoutiqueAddress)
+      ProfileContactItem(
+        icon: Icons.location_on_outlined,
+        label: l10n.contactBoutiqueAddress,
+        value: settings.boutiqueAddress!.trim(),
+      ),
+  ];
+  ProfileContactSheet.show(context, title: l10n.profileContactUs, items: items);
 }

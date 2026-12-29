@@ -4,7 +4,6 @@ import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_return_cubit.dart';
 import 'package:sartoria/src/feature/profile/bloc/order_review_cubit.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_returns_cubit.dart';
-import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_return_items_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_return_reason_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/order_return_success_page.dart';
@@ -14,6 +13,7 @@ import 'package:sartoria/src/feature/profile/ui/widgets/profile_order_list_card.
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_status_result_view.dart';
 
 import 'helpers/fake_repositories.dart';
+import 'helpers/profile_test_fixtures.dart';
 
 Widget _wrap(Widget child) => wrapWithTestApp(child);
 

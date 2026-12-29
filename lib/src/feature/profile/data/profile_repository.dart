@@ -22,12 +22,6 @@ abstract interface class IProfileRepository {
     String? gender,
   });
 
-  Future<void> changePassword({
-    required String currentPassword,
-    required String password,
-    required String passwordConfirmation,
-  });
-
   Future<PhoneCodeResponseDTO> sendNewPhoneCode({required String phone});
 
   Future<String> verifyNewPhoneCode({required String phone, required String code});
@@ -107,7 +101,7 @@ final class ProfileRepositoryImpl implements IProfileRepository {
       'has_password': account.hasPassword == true,
       'loyalty': _mapClubToUi(club),
       'orders': orders.map(_mapOrderToUi).toList(),
-      'stylist_online': true,
+      'stylist_online': false,
     };
   }
 
@@ -135,19 +129,6 @@ final class ProfileRepositoryImpl implements IProfileRepository {
   }
 
   @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String password,
-    required String passwordConfirmation,
-  }) {
-    return _remoteDS.changePassword(
-      currentPassword: currentPassword,
-      password: password,
-      passwordConfirmation: passwordConfirmation,
-    );
-  }
-
-  @override
   Future<PhoneCodeResponseDTO> sendNewPhoneCode({required String phone}) {
     return _remoteDS.sendNewPhoneCode(phone: phone.toApiPhone());
   }
@@ -159,6 +140,15 @@ final class ProfileRepositoryImpl implements IProfileRepository {
     final token = response.token;
     if (token != null && token.isNotEmpty) {
       await _authRepository.updateSessionToken(token, customer: response.customer);
+      try {
+        await _authRepository.syncPushToken();
+      } on Object catch (error, stackTrace) {
+        logger.warn(
+          'Failed to sync push token after phone change',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
     }
     return (response.customer?.phone ?? apiPhone).formatAsPhone();
   }
@@ -321,6 +311,7 @@ final class ProfileRepositoryImpl implements IProfileRepository {
           };
 
     final reference = dto.reference ?? dto.orderNumber ?? dto.number ?? '${dto.id ?? ''}';
+    final displayNumber = dto.number ?? dto.orderNumber ?? reference;
     final currency = formatCurrencySymbol(dto.currency);
     final createdDate = (dto.createdAt ?? '').formatAsAlmatyDate();
     final createdDateTime = (dto.createdAt ?? '').formatAsAlmatyDateTime();
@@ -328,17 +319,22 @@ final class ProfileRepositoryImpl implements IProfileRepository {
         .map((item) => _mapOrderItemToUi(item, fallbackCurrency: currency))
         .toList();
     final firstImage = items.isNotEmpty ? '${items.first['image_url'] ?? ''}' : '';
-    final rawSteps = dto.timeline ?? dto.statusHistory ?? const <AccountOrderStatusStepDTO>[];
+    final rawSteps =
+        dto.history ?? dto.timeline ?? dto.statusHistory ?? const <AccountOrderStatusStepDTO>[];
     final timeline = rawSteps.isNotEmpty
         ? rawSteps.map(_mapTimelineStepToUi).toList()
         : _buildDefaultTimeline(uiStatus: uiStatus, createdDateTime: createdDateTime);
 
     final hasReviewableItem = items.any((item) => item['can_review'] == true);
+    final resolvedAddress = dto.recipient?.address ?? dto.address ?? '';
+    final resolvedName = dto.recipient?.name ?? dto.name ?? '';
+    final resolvedPhone = dto.recipient?.phone ?? dto.phone ?? '';
+    final resolvedComment = dto.recipient?.comment ?? dto.comment ?? '';
 
     return {
       'id': reference,
       'reference': reference,
-      'order_number': reference,
+      'order_number': displayNumber,
       'status': uiStatus,
       'raw_status': rawStatus,
       'status_title': statusLabel,
@@ -350,10 +346,10 @@ final class ProfileRepositoryImpl implements IProfileRepository {
       'delivery_fee': dto.deliveryFee ?? 0,
       'currency': currency,
       'delivery_method': 'courier',
-      'address': dto.address ?? '',
-      'recipient': dto.name ?? '',
-      'phone': (dto.phone ?? '').formatAsPhone(),
-      'comment': dto.comment ?? '',
+      'address': resolvedAddress,
+      'recipient': resolvedName,
+      'phone': resolvedPhone.formatAsPhone(),
+      'comment': resolvedComment,
       'can_cancel': dto.canCancel ?? (uiStatus == 'assembling'),
       'can_return': dto.canReturn ?? (uiStatus == 'delivered'),
       'can_review': hasReviewableItem,

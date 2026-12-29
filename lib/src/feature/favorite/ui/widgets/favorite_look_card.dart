@@ -14,12 +14,14 @@ class FavoriteLookCard extends StatelessWidget {
     required this.isSelected,
     required this.onHeartTap,
     required this.onBuyLookTap,
+    this.isFavorite = true,
     super.key,
   });
 
   final Map<String, dynamic> look;
   final bool isSelectionMode;
   final bool isSelected;
+  final bool isFavorite;
   final VoidCallback onHeartTap;
   final VoidCallback onBuyLookTap;
 
@@ -73,6 +75,8 @@ class FavoriteLookCard extends StatelessWidget {
                                 ? const Icon(Icons.check_rounded, color: Colors.white, size: 15)
                                 : null,
                           )
+                        : isFavorite
+                        ? const Icon(Icons.favorite_rounded, color: AppColors.saleAccent, size: 22)
                         : Assets.icons.favorite.svg(
                             width: 22,
                             height: 22,

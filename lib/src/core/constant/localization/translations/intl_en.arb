@@ -56,6 +56,18 @@
   "ordersSummaryTotal": "Total",
   "ordersElectronicReceipt": "Electronic receipt",
   "ordersActionCancel": "Cancel",
+  "ordersCancelDialogTitle": "Cancel order #{number}?",
+  "@ordersCancelDialogTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersCancelDialogTitlePlain": "Cancel order?",
+  "ordersCancelDialogSubtitle": "This action cannot be undone. If you change your mind, you will need to place a new order.",
+  "ordersCancelDialogConfirm": "Cancel order",
+  "ordersCancelDialogKeep": "Keep order",
   "ordersActionContact": "Contact",
   "ordersActionReturn": "Return",
   "ordersActionRate": "Rate",
@@ -344,14 +356,6 @@
   "authTermsTitle": "User Agreement",
   "authPrivacyTitle": "Privacy Policy",
   "authLegalPlaceholderBody": "The full document text is available at elemento78.kz.",
-  "authTabSignIn": "Sign in",
-  "authTabRegister": "Register",
-  "authPasswordLabel": "Password",
-  "authPasswordErrorEmpty": "Enter your password",
-  "authPasswordErrorShort": "Password must be at least 8 characters",
-  "authPasswordLoginSubtitle": "Enter your phone number and password to sign in.",
-  "authPasswordRegisterSubtitle": "Create an account with your phone number and password.",
-  "authSignInButton": "Sign in",
   "clubTierTermsPending": "Terms to be announced",
   "cartItemUnavailable": "Not enough stock available — reduce quantity or remove item",
   "cartItemMaxQuantityExceeded": "Maximum {count} available",
@@ -361,5 +365,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "contactCopied": "Copied",
+  "contactPhoneLabel": "Phone",
+  "contactBoutiqueAddress": "Boutique address",
+  "contactWhatsapp": "WhatsApp",
+  "contactTelegram": "Telegram"
 }

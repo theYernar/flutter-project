@@ -7,7 +7,9 @@ import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
 import 'package:sartoria/src/feature/app/bloc/locale_cubit.dart';
 import 'package:sartoria/src/feature/app/router/app_router.dart';
+import 'package:sartoria/src/feature/auth/model/app_settings_dto.dart';
 import 'package:sartoria/src/feature/auth/ui/widgets/auth_legal_sheet.dart';
+import 'package:sartoria/src/feature/product/ui/widgets/info_page_sheet.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/profile_subpage_header.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/settings_icon_tile.dart';
 import 'package:sartoria/src/feature/profile/ui/widgets/settings_language_sheet.dart';
@@ -83,11 +85,23 @@ class ProfileSettingsPage extends StatelessWidget {
                       SettingsIconTile(
                         icon: Icons.description_outlined,
                         title: l10n.settingsDocuments,
-                        onTap: () => AuthLegalSheet.show(
-                          context,
-                          title: l10n.settingsDocuments,
-                          body: l10n.authLegalPlaceholderBody,
-                        ),
+                        onTap: () {
+                          final settings = context.repository.authRepository.cachedSettings;
+                          final slug = settings?.pageSlug('terms') ?? settings?.pageSlug('privacy');
+                          if (slug != null && slug.isNotEmpty) {
+                            InfoPageSheet.show(
+                              context,
+                              slug: slug,
+                              fallbackTitle: l10n.settingsDocuments,
+                            );
+                            return;
+                          }
+                          AuthLegalSheet.show(
+                            context,
+                            title: l10n.settingsDocuments,
+                            body: l10n.authLegalPlaceholderBody,
+                          );
+                        },
                       ),
                       if (isAuthenticated) ...[
                         const Gap(28),

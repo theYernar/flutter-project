@@ -48,6 +48,35 @@ void main() {
       );
       expect(pasted8.text, '701 123 45 67');
     });
+
+    test('ignores extra typed digit when 10-digit number is already full', () {
+      const fullValue = TextEditingValue(
+        text: '701 123 45 67',
+        selection: TextSelection.collapsed(offset: 13),
+      );
+
+      final extraAtEnd = formatter.formatEditUpdate(
+        fullValue,
+        const TextEditingValue(
+          text: '701 123 45 679',
+          selection: TextSelection.collapsed(offset: 14),
+        ),
+      );
+      expect(extraAtEnd.text, '701 123 45 67');
+      expect(extraAtEnd.selection.baseOffset, 13);
+
+      final extraInMiddle = formatter.formatEditUpdate(
+        const TextEditingValue(
+          text: '701 123 45 67',
+          selection: TextSelection.collapsed(offset: 5),
+        ),
+        const TextEditingValue(
+          text: '701 1923 45 67',
+          selection: TextSelection.collapsed(offset: 6),
+        ),
+      );
+      expect(extraInMiddle.text, '701 123 45 67');
+    });
   });
 
   group('Auth Cubits', () {
@@ -88,30 +117,6 @@ void main() {
       await cubit.close();
     });
 
-    test('AuthPhoneCubit validates password mode login and register', () async {
-      final cubit = AuthPhoneCubit(initialSmsEnabled: false);
-
-      expect(cubit.state.isSmsEnabled, isFalse);
-      cubit.onDigitsChanged('7011234567');
-      expect(await cubit.submitPasswordAuth(), isFalse);
-      expect(cubit.state.showPasswordError, isTrue);
-
-      cubit.onPasswordChanged('secret123');
-      expect(await cubit.submitPasswordAuth(), isTrue);
-
-      cubit.selectPasswordTab(AuthPasswordTab.register);
-      expect(cubit.state.passwordTab, AuthPasswordTab.register);
-      cubit.onPasswordChanged('short');
-      expect(await cubit.submitPasswordAuth(), isFalse);
-      expect(cubit.state.showPasswordError, isTrue);
-
-      cubit.onPasswordChanged('secret123');
-      cubit.onNameChanged('Алия');
-      expect(await cubit.submitPasswordAuth(), isTrue);
-
-      await cubit.close();
-    });
-
     test('AuthNameCubit validates name and consent independently', () async {
       final cubit = AuthNameCubit();
 
@@ -134,7 +139,7 @@ void main() {
   });
 
   group('Auth Pages Layout', () {
-    testWidgets('LoginPage shows SMS layout when sms auth enabled', (tester) async {
+    testWidgets('LoginPage shows SMS phone layout and incomplete phone error', (tester) async {
       final authRepo = FakeAuthRepository();
       addTearDown(authRepo.dispose);
 
@@ -154,26 +159,6 @@ void main() {
 
       expect(find.text('701 12'), findsOneWidget);
       expect(find.text('Введите номер полностью: +7 ··· ··· ·· ··'), findsOneWidget);
-    });
-
-    testWidgets('LoginPage shows password login/register layout when sms auth disabled', (
-      tester,
-    ) async {
-      final authRepo = FakeAuthRepository(smsAuthEnabled: false);
-      addTearDown(authRepo.dispose);
-
-      await tester.pumpWidget(_wrapWithApp(const LoginPage(), authRepo: authRepo));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Вход'), findsOneWidget);
-      expect(find.text('Регистрация'), findsOneWidget);
-      expect(find.text('Пароль'), findsOneWidget);
-      expect(find.text('Войти'), findsOneWidget);
-
-      await tester.tap(find.text('Регистрация'));
-      await tester.pumpAndSettle();
-      expect(find.text('Имя'), findsOneWidget);
-      expect(find.text('Создать аккаунт'), findsOneWidget);
     });
 
     testWidgets('AuthOtpPage shows countdown, invalid code error, and resend link', (tester) async {

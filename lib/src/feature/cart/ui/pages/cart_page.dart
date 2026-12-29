@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sartoria/src/core/presentation/widgets/buttons/app_primary_button.dart';
+import 'package:sartoria/src/core/presentation/widgets/dialogs/app_toaster.dart';
 import 'package:sartoria/src/core/presentation/widgets/indicators/smart_refresh.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
@@ -14,8 +15,6 @@ import 'package:sartoria/src/feature/cart/bloc/cart_cubit.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/cart_empty_view.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/cart_header.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/cart_item_card.dart';
-import 'package:sartoria/src/feature/cart/ui/widgets/cart_promo_row.dart';
-import 'package:sartoria/src/feature/cart/ui/widgets/cart_promo_sheet.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/cart_summary_section.dart';
 import 'package:sartoria/src/feature/favorite/ui/widgets/favorite_size_picker_sheet.dart';
 
@@ -46,7 +45,17 @@ class _CartPageContent extends StatelessWidget {
           child: BlocListener<AppBloc, AppState>(
             listenWhen: (prev, curr) => (prev is AppAuthenticated) != (curr is AppAuthenticated),
             listener: (context, _) => context.read<CartCubit>().loadCart(),
-            child: BlocBuilder<CartCubit, CartState>(
+            child: BlocConsumer<CartCubit, CartState>(
+              listenWhen: (prev, curr) =>
+                  curr.hasLoaded &&
+                  curr.failureMessage != null &&
+                  curr.failureMessage != prev.failureMessage,
+              listener: (context, state) {
+                final message = state.failureMessage;
+                if (message == null || message.isEmpty) return;
+                HapticFeedback.lightImpact();
+                AppToaster.showError(context, message: message);
+              },
               builder: (context, state) {
                 final cubit = context.read<CartCubit>();
 
@@ -115,13 +124,6 @@ class _CartFilledView extends StatelessWidget {
     cubit.updateSize(id, selectedSize);
   }
 
-  Future<void> _onOpenPromo(BuildContext context) async {
-    final cubit = context.read<CartCubit>();
-    final code = await CartPromoSheet.show(context, initialCode: state.promoCode);
-    if (code == null || !context.mounted) return;
-    cubit.applyPromoCode(code);
-  }
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CartCubit>();
@@ -154,26 +156,15 @@ class _CartFilledView extends StatelessWidget {
               onDecrementTap: () => cubit.decrementQuantity('${state.items[i]['id'] ?? ''}'),
             ),
           ],
-          CartPromoRow(
-            promoCode: state.promoCode,
-            onTap: () => _onOpenPromo(context),
-            onClearPromo: cubit.clearPromoCode,
-          ),
           CartSummarySection(
             totalQuantity: state.totalQuantity,
             subtotal: state.subtotal,
-            discountAmount: state.discountAmount,
-            total: state.total,
+            discountAmount: 0,
+            total: state.subtotal,
             currency: state.currency,
-            promoCode: state.promoCode,
             onCheckoutTap: () async {
               await context.router.push(
-                CheckoutRoute(
-                  items: state.items,
-                  total: state.total,
-                  currency: state.currency,
-                  promoCode: state.promoCode,
-                ),
+                CheckoutRoute(items: state.items, total: state.subtotal, currency: state.currency),
               );
               if (!context.mounted) return;
               context.read<CartCubit>().loadCart();

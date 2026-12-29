@@ -189,6 +189,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersActionCancel => 'Cancel';
 
   @override
+  String ordersCancelDialogTitle(String number) {
+    return 'Cancel order #$number?';
+  }
+
+  @override
+  String get ordersCancelDialogTitlePlain => 'Cancel order?';
+
+  @override
+  String get ordersCancelDialogSubtitle =>
+      'This action cannot be undone. If you change your mind, you will need to place a new order.';
+
+  @override
+  String get ordersCancelDialogConfirm => 'Cancel order';
+
+  @override
+  String get ordersCancelDialogKeep => 'Keep order';
+
+  @override
   String get ordersActionContact => 'Contact';
 
   @override
@@ -1138,31 +1156,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLegalPlaceholderBody => 'The full document text is available at elemento78.kz.';
 
   @override
-  String get authTabSignIn => 'Sign in';
-
-  @override
-  String get authTabRegister => 'Register';
-
-  @override
-  String get authPasswordLabel => 'Password';
-
-  @override
-  String get authPasswordErrorEmpty => 'Enter your password';
-
-  @override
-  String get authPasswordErrorShort => 'Password must be at least 8 characters';
-
-  @override
-  String get authPasswordLoginSubtitle => 'Enter your phone number and password to sign in.';
-
-  @override
-  String get authPasswordRegisterSubtitle =>
-      'Create an account with your phone number and password.';
-
-  @override
-  String get authSignInButton => 'Sign in';
-
-  @override
   String get clubTierTermsPending => 'Terms to be announced';
 
   @override
@@ -1172,4 +1165,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String cartItemMaxQuantityExceeded(int count) {
     return 'Maximum $count available';
   }
+
+  @override
+  String get contactCopied => 'Copied';
+
+  @override
+  String get contactPhoneLabel => 'Phone';
+
+  @override
+  String get contactBoutiqueAddress => 'Boutique address';
+
+  @override
+  String get contactWhatsapp => 'WhatsApp';
+
+  @override
+  String get contactTelegram => 'Telegram';
 }

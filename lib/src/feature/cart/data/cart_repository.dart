@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -11,6 +12,8 @@ import 'package:sartoria/src/feature/profile/data/profile_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract interface class ICartRepository {
+  Stream<Map<String, dynamic>?> get cartChanges;
+
   Future<Map<String, dynamic>> getCart();
 
   Future<Map<String, dynamic>> addItem({
@@ -32,6 +35,8 @@ abstract interface class ICartRepository {
   Future<OrderResponseDTO> createOrder(CreateOrderRequestDTO request);
 
   Future<Map<String, dynamic>> submitOrder(Map<String, dynamic> payload);
+
+  Future<void> dispose();
 }
 
 final class CartRepositoryImpl implements ICartRepository {
@@ -49,8 +54,19 @@ final class CartRepositoryImpl implements ICartRepository {
   final IAuthRepository _authRepository;
   final IProfileRepository? _profileRepository;
   final SharedPreferencesWithCache? _sharedPreferences;
+  final StreamController<Map<String, dynamic>?> _cartChangesController =
+      StreamController<Map<String, dynamic>?>.broadcast();
 
   List<Map<String, dynamic>>? _guestItems;
+
+  @override
+  Stream<Map<String, dynamic>?> get cartChanges => _cartChangesController.stream;
+
+  void _notifyCartChanged([Map<String, dynamic>? payload]) {
+    if (!_cartChangesController.isClosed) {
+      _cartChangesController.add(payload);
+    }
+  }
 
   List<Map<String, dynamic>> _ensureGuestItems() {
     final existing = _guestItems;
@@ -105,7 +121,9 @@ final class CartRepositoryImpl implements ICartRepository {
     final safeQty = quantity.clamp(1, _maxItemQuantity);
     if (_authRepository.isAuthenticated) {
       final dto = await _remoteDS.addCartItem(variantId: variantId, quantity: safeQty);
-      return _mapCartResponse(dto);
+      final mapped = _mapCartResponse(dto);
+      _notifyCartChanged(mapped);
+      return mapped;
     }
 
     final items = _ensureGuestItems();
@@ -139,7 +157,9 @@ final class CartRepositoryImpl implements ICartRepository {
     }
 
     await _persistGuestItems();
-    return _buildGuestCartResponse();
+    final guestCart = _buildGuestCartResponse();
+    _notifyCartChanged(guestCart);
+    return guestCart;
   }
 
   @override
@@ -154,7 +174,9 @@ final class CartRepositoryImpl implements ICartRepository {
     final clamped = quantity.clamp(1, _maxItemQuantity);
     if (_authRepository.isAuthenticated) {
       final dto = await _remoteDS.updateCartItem(variantId: variantId, quantity: clamped);
-      return _mapCartResponse(dto);
+      final mapped = _mapCartResponse(dto);
+      _notifyCartChanged(mapped);
+      return mapped;
     }
 
     final items = _ensureGuestItems();
@@ -165,19 +187,25 @@ final class CartRepositoryImpl implements ICartRepository {
       }
     }
     await _persistGuestItems();
-    return _buildGuestCartResponse();
+    final guestCart = _buildGuestCartResponse();
+    _notifyCartChanged(guestCart);
+    return guestCart;
   }
 
   @override
   Future<Map<String, dynamic>> removeItem({required int variantId}) async {
     if (_authRepository.isAuthenticated) {
       final dto = await _remoteDS.removeCartItem(variantId: variantId);
-      return _mapCartResponse(dto);
+      final mapped = _mapCartResponse(dto);
+      _notifyCartChanged(mapped);
+      return mapped;
     }
 
     _ensureGuestItems().removeWhere((item) => (item['variant_id'] as int?) == variantId);
     await _persistGuestItems();
-    return _buildGuestCartResponse();
+    final guestCart = _buildGuestCartResponse();
+    _notifyCartChanged(guestCart);
+    return guestCart;
   }
 
   @override
@@ -201,11 +229,16 @@ final class CartRepositoryImpl implements ICartRepository {
   Future<void> clearGuestCart() async {
     _guestItems = <Map<String, dynamic>>[];
     await _sharedPreferences?.remove(_guestCartPrefsKey);
+    _notifyCartChanged();
   }
 
   @override
   Future<Map<String, dynamic>> getCheckoutConfig() async {
     final baseConfig = Map<String, dynamic>.from(await _remoteDS.getCheckoutConfig());
+    final boutiqueAddress = _authRepository.cachedSettings?.boutiqueAddress?.trim();
+    if (boutiqueAddress != null && boutiqueAddress.isNotEmpty) {
+      baseConfig['pickup_address'] = boutiqueAddress;
+    }
     if (!_authRepository.isAuthenticated) return baseConfig;
 
     final customer = _authRepository.currentCustomer;
@@ -274,16 +307,22 @@ final class CartRepositoryImpl implements ICartRepository {
         (item) => submittedVariantIds.contains(item['variant_id'] as int?),
       );
       await _persistGuestItems();
+      _notifyCartChanged(_buildGuestCartResponse());
+    } else {
+      _notifyCartChanged();
     }
 
     final orderNumber =
-        response.reference ?? response.orderNumber ?? response.number ?? '${response.id ?? ''}';
+        response.number ?? response.orderNumber ?? response.reference ?? '${response.id ?? ''}';
+    final resolvedAddress =
+        response.recipient?.address ?? response.address ?? '${payload['address'] ?? ''}';
 
     return {
+      'reference': response.reference ?? orderNumber,
       'order_number': orderNumber.isNotEmpty ? orderNumber : '—',
       'delivery_method': payload['delivery_method'] ?? 'courier',
       'delivery_slot_label': payload['delivery_slot_label'] ?? '',
-      'address': response.address ?? payload['address'] ?? '',
+      'address': resolvedAddress,
       'total_quantity': payload['total_quantity'] ?? 0,
       'total': response.total ?? payload['total'] ?? 0,
       'currency': formatCurrencySymbol(response.currency ?? payload['currency'] as String?),
@@ -355,4 +394,7 @@ final class CartRepositoryImpl implements ICartRepository {
 
     return '${hex(0, 4)}-${hex(4, 6)}-${hex(6, 8)}-${hex(8, 10)}-${hex(10, 16)}';
   }
+
+  @override
+  Future<void> dispose() => _cartChangesController.close();
 }

@@ -46,7 +46,16 @@ final class AppBloc extends Bloc<AppEvent, AppState> {
 
   Future<void> _onSignedIn(AppSignedIn event, Emitter<AppState> emit) async {
     await _syncGuestListsIfNeeded();
+    await _syncPushTokenSafely();
     emit(const AppState.authenticated());
+  }
+
+  Future<void> _syncPushTokenSafely() async {
+    try {
+      await _authRepository.syncPushToken();
+    } on Object catch (error, st) {
+      TalkerLoggerUtil.talker.warning('Failed to sync push token: $error', error, st);
+    }
   }
 
   Future<void> _syncGuestListsIfNeeded() async {

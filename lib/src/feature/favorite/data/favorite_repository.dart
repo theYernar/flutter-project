@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:sartoria/src/feature/auth/data/auth_repository.dart';
@@ -7,7 +8,21 @@ import 'package:sartoria/src/feature/product/data/product_dto_mapper.dart';
 import 'package:sartoria/src/feature/product/model/product_dto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+enum FavoriteChangeType { added, removed, cleared }
+
+final class FavoriteChangeEvent {
+  const FavoriteChangeEvent({required this.type, this.slug, this.isLook = false});
+
+  final FavoriteChangeType type;
+  final String? slug;
+  final bool isLook;
+}
+
 abstract interface class IFavoriteRepository {
+  Stream<FavoriteChangeEvent> get favoritesChanges;
+
+  Future<void> ensureLoaded();
+
   Future<Map<String, dynamic>> getFavorites();
 
   Future<void> addFavorite(String slug, {Map<String, dynamic>? itemPreview});
@@ -25,6 +40,8 @@ abstract interface class IFavoriteRepository {
   List<String> get guestLookSlugs;
 
   Future<void> clearGuestLists();
+
+  Future<void> dispose();
 }
 
 final class FavoriteRepositoryImpl implements IFavoriteRepository {
@@ -40,10 +57,38 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
   final IFavoriteRemoteDS _remoteDS;
   final IAuthRepository _authRepository;
   final SharedPreferencesWithCache? _sharedPreferences;
+  final StreamController<FavoriteChangeEvent> _favoritesChangesController =
+      StreamController<FavoriteChangeEvent>.broadcast();
 
   Map<String, Map<String, dynamic>>? _guestFavorites;
   Map<String, Map<String, dynamic>>? _guestLooks;
   final Set<String> _cachedFavoriteSlugs = <String>{};
+  bool _hasLoadedAccountFavorites = false;
+  Future<void>? _pendingLoad;
+
+  @override
+  Stream<FavoriteChangeEvent> get favoritesChanges => _favoritesChangesController.stream;
+
+  @override
+  Future<void> ensureLoaded() async {
+    if (!_authRepository.isAuthenticated) {
+      _ensureGuestFavorites();
+      return;
+    }
+    if (_hasLoadedAccountFavorites) return;
+    _pendingLoad ??= getFavorites().then((_) {}).whenComplete(() => _pendingLoad = null);
+    try {
+      await _pendingLoad;
+    } on Object {
+      // Best-effort preload; ignore errors here so catalog/product screens never fail.
+    }
+  }
+
+  void _notifyFavoritesChanged(FavoriteChangeEvent event) {
+    if (!_favoritesChangesController.isClosed) {
+      _favoritesChangesController.add(event);
+    }
+  }
 
   Map<String, Map<String, dynamic>> _ensureGuestFavorites() {
     final existing = _guestFavorites;
@@ -108,6 +153,7 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
     _cachedFavoriteSlugs
       ..clear()
       ..addAll(products.map((p) => p.slug ?? '').where((s) => s.isNotEmpty));
+    _hasLoadedAccountFavorites = true;
 
     final mappedItems = products.map((dto) {
       final card = productCardMapFromDto(dto);
@@ -145,6 +191,9 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
     if (_authRepository.isAuthenticated) {
       await _remoteDS.addFavorite(normalized);
       _cachedFavoriteSlugs.add(normalized);
+      _notifyFavoritesChanged(
+        FavoriteChangeEvent(type: FavoriteChangeType.added, slug: normalized),
+      );
       return;
     }
 
@@ -152,6 +201,7 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
     final preview = itemPreview ?? const <String, dynamic>{};
     cache[normalized] = {...preview, 'id': normalized, 'slug': normalized, 'is_favorite': true};
     await _persistMapCache(_guestFavoritesKey, cache);
+    _notifyFavoritesChanged(FavoriteChangeEvent(type: FavoriteChangeType.added, slug: normalized));
   }
 
   @override
@@ -162,12 +212,18 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
     if (_authRepository.isAuthenticated) {
       await _remoteDS.removeFavorite(normalized);
       _cachedFavoriteSlugs.remove(normalized);
+      _notifyFavoritesChanged(
+        FavoriteChangeEvent(type: FavoriteChangeType.removed, slug: normalized),
+      );
       return;
     }
 
     final cache = _ensureGuestFavorites();
     cache.remove(normalized);
     await _persistMapCache(_guestFavoritesKey, cache);
+    _notifyFavoritesChanged(
+      FavoriteChangeEvent(type: FavoriteChangeType.removed, slug: normalized),
+    );
   }
 
   @override
@@ -177,6 +233,9 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
 
     if (_authRepository.isAuthenticated) {
       await _remoteDS.addLook(normalized);
+      _notifyFavoritesChanged(
+        FavoriteChangeEvent(type: FavoriteChangeType.added, slug: normalized, isLook: true),
+      );
       return;
     }
 
@@ -184,6 +243,9 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
     final preview = lookPreview ?? const <String, dynamic>{};
     cache[normalized] = {...preview, 'id': normalized, 'slug': normalized};
     await _persistMapCache(_guestLooksKey, cache);
+    _notifyFavoritesChanged(
+      FavoriteChangeEvent(type: FavoriteChangeType.added, slug: normalized, isLook: true),
+    );
   }
 
   @override
@@ -193,12 +255,18 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
 
     if (_authRepository.isAuthenticated) {
       await _remoteDS.removeLook(normalized);
+      _notifyFavoritesChanged(
+        FavoriteChangeEvent(type: FavoriteChangeType.removed, slug: normalized, isLook: true),
+      );
       return;
     }
 
     final cache = _ensureGuestLooks();
     cache.remove(normalized);
     await _persistMapCache(_guestLooksKey, cache);
+    _notifyFavoritesChanged(
+      FavoriteChangeEvent(type: FavoriteChangeType.removed, slug: normalized, isLook: true),
+    );
   }
 
   @override
@@ -223,5 +291,9 @@ final class FavoriteRepositoryImpl implements IFavoriteRepository {
     _guestLooks = <String, Map<String, dynamic>>{};
     await _sharedPreferences?.remove(_guestFavoritesKey);
     await _sharedPreferences?.remove(_guestLooksKey);
+    _notifyFavoritesChanged(const FavoriteChangeEvent(type: FavoriteChangeType.cleared));
   }
+
+  @override
+  Future<void> dispose() => _favoritesChangesController.close();
 }

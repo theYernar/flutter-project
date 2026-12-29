@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sartoria/src/feature/app/bloc/app_bloc.dart';
+import 'package:sartoria/src/feature/cart/bloc/cart_cubit.dart';
 import 'package:sartoria/src/feature/cart/data/cart_remote_ds.dart';
 import 'package:sartoria/src/feature/cart/data/cart_repository.dart';
 import 'package:sartoria/src/feature/cart/model/cart_dto.dart';
 import 'package:sartoria/src/feature/cart/model/order_dto.dart';
+import 'package:sartoria/src/feature/favorite/bloc/favorite_cubit.dart';
 import 'package:sartoria/src/feature/favorite/data/favorite_remote_ds.dart';
 import 'package:sartoria/src/feature/favorite/data/favorite_repository.dart';
 import 'package:sartoria/src/feature/home/model/editorial_dto.dart';
@@ -96,6 +98,7 @@ void main() {
     await expectLater(appBloc.stream, emits(const AppState.authenticated()));
 
     expect(authRepo.syncGuestListsCalls, 1);
+    expect(authRepo.syncPushTokenCalls, 1);
     expect(authRepo.lastSyncedCart, [
       {'variant_id': 3, 'quantity': 2},
     ]);
@@ -104,5 +107,72 @@ void main() {
     expect(cartRepo.guestCartPayload, isEmpty);
     expect(favoriteRepo.guestFavoriteSlugs, isEmpty);
     expect(favoriteRepo.guestLookSlugs, isEmpty);
+  });
+
+  test('CartCubit updates automatically when item is added via CartRepository', () async {
+    final authRepo = FakeAuthRepository(authenticated: false);
+    final cartRepo = CartRepositoryImpl(remoteDS: _StubCartRemoteDS(), authRepository: authRepo);
+    final cartCubit = CartCubit(repository: cartRepo);
+    addTearDown(() async {
+      await cartCubit.close();
+      await cartRepo.dispose();
+      await authRepo.dispose();
+    });
+
+    await cartCubit.loadCart();
+    expect(cartCubit.state.items, isEmpty);
+
+    await cartRepo.addItem(
+      variantId: 7,
+      itemPreview: {'slug': 'demo-dress-midi', 'title': 'Платье миди', 'price': 54900},
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cartCubit.state.items, hasLength(1));
+    expect(cartCubit.state.totalQuantity, 1);
+    expect(cartCubit.state.items.first['variant_id'], 7);
+  });
+
+  test('FavoriteCubit keeps item visible on heart tap and allows undo re-favorite', () async {
+    final authRepo = FakeAuthRepository(authenticated: false);
+    final favoriteRepo = FavoriteRepositoryImpl(
+      remoteDS: _StubFavoriteRemoteDS(),
+      authRepository: authRepo,
+    );
+    await favoriteRepo.addFavorite('demo-dress-midi', itemPreview: {'title': 'Платье миди'});
+
+    final cubit = FavoriteCubit(repository: favoriteRepo);
+    addTearDown(() async {
+      await cubit.close();
+      await favoriteRepo.dispose();
+      await authRepo.dispose();
+    });
+
+    await cubit.loadFavorites();
+    expect(cubit.state.items, hasLength(1));
+    expect(cubit.state.unfavoritedItemIds, isEmpty);
+
+    await cubit.toggleItemFavorite('demo-dress-midi');
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.items, hasLength(1));
+    expect(cubit.state.unfavoritedItemIds, contains('demo-dress-midi'));
+    expect(favoriteRepo.isFavorite('demo-dress-midi'), isFalse);
+
+    await cubit.toggleItemFavorite('demo-dress-midi');
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.items, hasLength(1));
+    expect(cubit.state.unfavoritedItemIds, isEmpty);
+    expect(favoriteRepo.isFavorite('demo-dress-midi'), isTrue);
+
+    // Removing externally (e.g. from ProductDetailPage) keeps item in list with unmarked heart
+    await favoriteRepo.removeFavorite('demo-dress-midi');
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.items, hasLength(1));
+    expect(cubit.state.unfavoritedItemIds, contains('demo-dress-midi'));
+
+    // Adding a brand new item externally immediately shows it in FavoriteCubit
+    await favoriteRepo.addFavorite('demo-jacket-classic', itemPreview: {'title': 'Жакет'});
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.items.map((e) => e['slug']), contains('demo-jacket-classic'));
   });
 }

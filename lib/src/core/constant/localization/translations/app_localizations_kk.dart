@@ -190,6 +190,24 @@ class AppLocalizationsKk extends AppLocalizations {
   String get ordersActionCancel => 'Болдырмау';
 
   @override
+  String ordersCancelDialogTitle(String number) {
+    return '№ $number тапсырысты болдырмау керек пе?';
+  }
+
+  @override
+  String get ordersCancelDialogTitlePlain => 'Тапсырысты болдырмау керек пе?';
+
+  @override
+  String get ordersCancelDialogSubtitle =>
+      'Бұл әрекетті кері қайтару мүмкін емес. Ойыңызды өзгертсеңіз, тапсырысты қайта рәсімдеу қажет болады.';
+
+  @override
+  String get ordersCancelDialogConfirm => 'Тапсырысты болдырмау';
+
+  @override
+  String get ordersCancelDialogKeep => 'Қалдыру';
+
+  @override
   String get ordersActionContact => 'Байланысу';
 
   @override
@@ -1139,30 +1157,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get authLegalPlaceholderBody => 'Құжаттың толық мәтіні elemento78.kz сайтында қолжетімді.';
 
   @override
-  String get authTabSignIn => 'Кіру';
-
-  @override
-  String get authTabRegister => 'Тіркелу';
-
-  @override
-  String get authPasswordLabel => 'Құпия сөз';
-
-  @override
-  String get authPasswordErrorEmpty => 'Құпия сөзді енгізіңіз';
-
-  @override
-  String get authPasswordErrorShort => 'Құпия сөз кемінде 8 таңбадан тұруы керек';
-
-  @override
-  String get authPasswordLoginSubtitle => 'Кіру үшін телефон нөмірі мен құпия сөзді енгізіңіз.';
-
-  @override
-  String get authPasswordRegisterSubtitle => 'Телефон нөмірі мен құпия сөз арқылы аккаунт жасаңыз.';
-
-  @override
-  String get authSignInButton => 'Кіру';
-
-  @override
   String get clubTierTermsPending => 'Шарттары нақтылануда';
 
   @override
@@ -1172,4 +1166,19 @@ class AppLocalizationsKk extends AppLocalizations {
   String cartItemMaxQuantityExceeded(int count) {
     return 'Ең көбі $count дана қолжетімді';
   }
+
+  @override
+  String get contactCopied => 'Көшірілді';
+
+  @override
+  String get contactPhoneLabel => 'Телефон';
+
+  @override
+  String get contactBoutiqueAddress => 'Бутик мекенжайы';
+
+  @override
+  String get contactWhatsapp => 'WhatsApp';
+
+  @override
+  String get contactTelegram => 'Telegram';
 }

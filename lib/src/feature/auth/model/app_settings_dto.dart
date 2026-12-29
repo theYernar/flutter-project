@@ -9,8 +9,12 @@ sealed class AppSettingsDTO with _$AppSettingsDTO {
     AppSignInSettingsDTO? signIn,
     String? contactPhone,
     String? contactEmail,
+    String? boutiqueAddress,
+    String? whatsappUrl,
+    String? telegramUrl,
     int? returnDays,
     List<AppOptionDTO>? returnReasons,
+    List<AppOptionDTO>? returnHandovers,
     List<AppOptionDTO>? returnHandoverMethods,
     List<AppOptionDTO>? handoverMethods,
     List<AppOptionDTO>? reviewFits,
@@ -40,4 +44,30 @@ sealed class AppOptionDTO with _$AppOptionDTO {
   }) = _AppOptionDTO;
 
   factory AppOptionDTO.fromJson(Map<String, dynamic> json) => _$AppOptionDTOFromJson(json);
+}
+
+extension AppSettingsDTOX on AppSettingsDTO {
+  bool get hasContactPhone => contactPhone != null && contactPhone!.trim().isNotEmpty;
+
+  bool get hasBoutiqueAddress => boutiqueAddress != null && boutiqueAddress!.trim().isNotEmpty;
+
+  bool get hasWhatsapp => whatsappUrl != null && whatsappUrl!.trim().isNotEmpty;
+
+  bool get hasTelegram => telegramUrl != null && telegramUrl!.trim().isNotEmpty;
+
+  bool get hasStylistContacts => hasWhatsapp || hasTelegram;
+
+  bool get hasAnyContact => hasStylistContacts || hasContactPhone;
+
+  String? pageSlug(String key) {
+    final map = pages;
+    if (map == null || map.isEmpty) return null;
+    final raw = map[key];
+    if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+    if (raw is Map<String, dynamic>) {
+      final slug = raw['slug'] as String?;
+      if (slug != null && slug.trim().isNotEmpty) return slug.trim();
+    }
+    return null;
+  }
 }

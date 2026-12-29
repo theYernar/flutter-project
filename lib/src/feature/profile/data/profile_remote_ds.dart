@@ -13,12 +13,6 @@ abstract interface class IProfileRemoteDS {
 
   Future<UserDTO> updateAccount(Map<String, Object?> body);
 
-  Future<void> changePassword({
-    required String currentPassword,
-    required String password,
-    required String passwordConfirmation,
-  });
-
   Future<PhoneCodeResponseDTO> sendNewPhoneCode({required String phone});
 
   Future<AuthResponseDTO> verifyNewPhoneCode({required String phone, required String code});
@@ -85,22 +79,6 @@ final class ProfileRemoteDSImpl implements IProfileRemoteDS {
   Future<UserDTO> updateAccount(Map<String, Object?> body) async {
     final response = await restClient.patch('/api/v1/account', body: body);
     return UserDTO.fromJson(response);
-  }
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String password,
-    required String passwordConfirmation,
-  }) async {
-    await restClient.put(
-      '/api/v1/account/password',
-      body: {
-        'current_password': currentPassword,
-        'password': password,
-        'password_confirmation': passwordConfirmation,
-      },
-    );
   }
 
   @override

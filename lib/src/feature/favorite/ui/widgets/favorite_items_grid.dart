@@ -12,6 +12,7 @@ class FavoriteItemsGrid extends StatelessWidget {
     required this.onItemTap,
     required this.onHeartTap,
     required this.onAddToCartTap,
+    this.unfavoritedIds = const {},
     super.key,
   });
 
@@ -19,6 +20,7 @@ class FavoriteItemsGrid extends StatelessWidget {
   final int priceDropCount;
   final bool isSelectionMode;
   final Set<String> selectedIds;
+  final Set<String> unfavoritedIds;
   final ValueChanged<Map<String, dynamic>> onItemTap;
   final ValueChanged<String> onHeartTap;
   final ValueChanged<Map<String, dynamic>> onAddToCartTap;
@@ -51,6 +53,7 @@ class FavoriteItemsGrid extends StatelessWidget {
                     item: items[i],
                     isSelectionMode: isSelectionMode,
                     isSelected: selectedIds.contains('${items[i]['id'] ?? ''}'),
+                    isFavorite: !unfavoritedIds.contains('${items[i]['id'] ?? ''}'),
                     onTap: () => onItemTap(items[i]),
                     onHeartTap: () => onHeartTap('${items[i]['id'] ?? ''}'),
                     onAddToCartTap: () => onAddToCartTap(items[i]),
@@ -63,6 +66,7 @@ class FavoriteItemsGrid extends StatelessWidget {
                           item: items[i + 1],
                           isSelectionMode: isSelectionMode,
                           isSelected: selectedIds.contains('${items[i + 1]['id'] ?? ''}'),
+                          isFavorite: !unfavoritedIds.contains('${items[i + 1]['id'] ?? ''}'),
                           onTap: () => onItemTap(items[i + 1]),
                           onHeartTap: () => onHeartTap('${items[i + 1]['id'] ?? ''}'),
                           onAddToCartTap: () => onAddToCartTap(items[i + 1]),

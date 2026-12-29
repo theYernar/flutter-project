@@ -6,24 +6,6 @@ import 'package:sartoria/src/feature/auth/model/auth_response_dto.dart';
 abstract interface class IAuthRemoteDS {
   Future<AppSettingsDTO?> getSettings();
 
-  Future<AuthResponseDTO> login({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? deviceName,
-  });
-
-  Future<AuthResponseDTO> register({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? name,
-    String? gender,
-    String? deviceName,
-  });
-
   Future<void> logout();
 
   Future<PhoneCodeResponseDTO> sendPhoneCode({required String phone});
@@ -46,6 +28,10 @@ abstract interface class IAuthRemoteDS {
     required List<String> favorites,
     required List<String> looks,
   });
+
+  Future<void> registerPushToken({required String token, required String platform});
+
+  Future<void> deletePushToken();
 }
 
 final class AuthRemoteDS implements IAuthRemoteDS {
@@ -62,52 +48,6 @@ final class AuthRemoteDS implements IAuthRemoteDS {
       if (isNotFoundError(error)) return null;
       rethrow;
     }
-  }
-
-  @override
-  Future<AuthResponseDTO> login({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? deviceName,
-  }) async {
-    final response = await _restClient.post(
-      '/api/v1/auth/login',
-      body: {
-        'channel': channel,
-        if (phone != null && phone.isNotEmpty) 'phone': phone,
-        if (email != null && email.isNotEmpty) 'email': email,
-        'password': password,
-        if (deviceName != null && deviceName.isNotEmpty) 'device_name': deviceName,
-      },
-    );
-    return AuthResponseDTO.fromJson(response);
-  }
-
-  @override
-  Future<AuthResponseDTO> register({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? name,
-    String? gender,
-    String? deviceName,
-  }) async {
-    final response = await _restClient.post(
-      '/api/v1/auth/register',
-      body: {
-        'channel': channel,
-        if (phone != null && phone.isNotEmpty) 'phone': phone,
-        if (email != null && email.isNotEmpty) 'email': email,
-        'password': password,
-        if (name != null && name.isNotEmpty) 'name': name,
-        if (gender != null && gender.isNotEmpty) 'gender': gender,
-        if (deviceName != null && deviceName.isNotEmpty) 'device_name': deviceName,
-      },
-    );
-    return AuthResponseDTO.fromJson(response);
   }
 
   @override
@@ -168,5 +108,28 @@ final class AuthRemoteDS implements IAuthRemoteDS {
       body: {'cart': cart, 'favorites': favorites, 'looks': looks},
     );
     return Map<String, dynamic>.from(response);
+  }
+
+  @override
+  Future<void> registerPushToken({required String token, required String platform}) async {
+    try {
+      await _restClient.put(
+        '/api/v1/account/push-token',
+        body: {'token': token, 'platform': platform},
+      );
+    } on Object catch (error) {
+      if (isNotFoundError(error)) return;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deletePushToken() async {
+    try {
+      await _restClient.delete('/api/v1/account/push-token');
+    } on Object catch (error) {
+      if (isNotFoundError(error)) return;
+      rethrow;
+    }
   }
 }

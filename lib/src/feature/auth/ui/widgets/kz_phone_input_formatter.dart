@@ -11,12 +11,22 @@ class KzPhoneInputFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final oldDigits = _extractDigits(oldValue.text);
     final rawDigits = _extractDigits(newValue.text);
     final cursorOffset = newValue.selection.end.clamp(0, newValue.text.length);
     var digitsBeforeCursor = _extractDigits(newValue.text.substring(0, cursorOffset)).length;
 
+    final selectedOldDigits = _selectedDigitCount(oldValue);
+    final insertedDigits = rawDigits.length - (oldDigits.length - selectedOldDigits);
+    final isPasteOrAutofill = insertedDigits > 1 || newValue.text.contains('+');
+
+    if (rawDigits.length > maxDigits && !isPasteOrAutofill) {
+      return oldValue;
+    }
+
     var normalized = rawDigits;
     if (normalized.length > maxDigits &&
+        isPasteOrAutofill &&
         (normalized.startsWith('7') || normalized.startsWith('8'))) {
       normalized = normalized.substring(1);
       if (digitsBeforeCursor > 0) {
@@ -36,6 +46,15 @@ class KzPhoneInputFormatter extends TextInputFormatter {
       text: formatted,
       selection: TextSelection.collapsed(offset: formattedCursor),
     );
+  }
+
+  static int _selectedDigitCount(TextEditingValue value) {
+    final selection = value.selection;
+    if (!selection.isValid || selection.isCollapsed) return 0;
+    final start = selection.start.clamp(0, value.text.length);
+    final end = selection.end.clamp(0, value.text.length);
+    if (start >= end) return 0;
+    return _extractDigits(value.text.substring(start, end)).length;
   }
 
   static String formatDigits(String digits) {

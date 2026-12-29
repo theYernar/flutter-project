@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/club_bonus_history_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/club_tiers_page.dart';
 import 'package:sartoria/src/feature/profile/ui/pages/elemento_club_page.dart';
 
 import 'helpers/fake_repositories.dart';
+import 'helpers/profile_test_fixtures.dart';
 
 Widget _wrap(Widget child, {FakeProfileRepository? profileRepo}) =>
     wrapWithTestApp(child, profileRepository: profileRepo);

@@ -55,15 +55,33 @@ void main() {
       final settings = AppSettingsDTO.fromJson({
         'sign_in': {'sms': false, 'password': true},
         'contact_phone': '+7 701 000 00 00',
+        'boutique_address': 'Алматы, пр. Достык, 97',
+        'whatsapp_url': 'https://wa.me/77010000000',
+        'telegram_url': 'https://t.me/elemento78',
         'return_days': 14,
         'return_reasons': [
-          {'key': 'size', 'label': 'Не подошёл размер'},
+          {'key': 'size', 'value': 'size', 'label': 'Не подошёл размер'},
         ],
+        'return_handovers': [
+          {'key': 'courier', 'value': 'courier', 'label': 'Курьер'},
+        ],
+        'pages': {
+          'delivery': 'demo-delivery',
+          'size-guide': {'slug': 'size-guide'},
+          'terms': null,
+        },
       });
       expect(settings.signIn?.sms, isFalse);
       expect(settings.signIn?.password, isTrue);
       expect(settings.returnDays, 14);
+      expect(settings.boutiqueAddress, 'Алматы, пр. Достык, 97');
+      expect(settings.hasStylistContacts, isTrue);
+      expect(settings.hasContactPhone, isTrue);
       expect(settings.returnReasons?.first.key, 'size');
+      expect(settings.returnHandovers?.first.key, 'courier');
+      expect(settings.pageSlug('delivery'), 'demo-delivery');
+      expect(settings.pageSlug('size-guide'), 'size-guide');
+      expect(settings.pageSlug('terms'), isNull);
 
       final verify = PhoneVerifyResponseDTO.fromJson({
         'registered': false,
@@ -118,15 +136,25 @@ void main() {
       expect(cart.items?.first.maxQuantity, 5);
       expect(cart.items?.first.available, isTrue);
 
-      final order = AccountOrderDTO.fromJson({
-        'reference': 'ORD-78412',
+      final orderJson = {
+        'number': 4,
+        'reference': '0db75c17-2589-452a-94ff-61ff3810bd22',
         'status': 'completed',
         'status_label': 'Доставлен',
+        'finished': true,
         'total': 68900,
         'currency': 'KZT',
         'can_cancel': false,
         'can_return': true,
         'return_until': '2026-05-26T18:00:00Z',
+        'recipient': {
+          'name': 'Алия',
+          'phone': '+77077573407',
+          'email': null,
+          'address': 'Алматы, ТРЦ Esentai Mall',
+          'comment': null,
+        },
+        'history': const <Map<String, dynamic>>[],
         'items': [
           {
             'id': 10,
@@ -141,8 +169,16 @@ void main() {
             'rating': null,
           },
         ],
-      });
-      expect(order.reference, 'ORD-78412');
+      };
+      final orderResponse = OrderResponseDTO.fromJson(orderJson);
+      expect(orderResponse.number, '4');
+      expect(orderResponse.reference, '0db75c17-2589-452a-94ff-61ff3810bd22');
+      expect(orderResponse.recipient?.address, 'Алматы, ТРЦ Esentai Mall');
+
+      final order = AccountOrderDTO.fromJson(orderJson);
+      expect(order.number, '4');
+      expect(order.reference, '0db75c17-2589-452a-94ff-61ff3810bd22');
+      expect(order.recipient?.name, 'Алия');
       expect(order.canReturn, isTrue);
       expect(order.items?.first.id, 10);
       expect(order.items?.first.canReview, isTrue);

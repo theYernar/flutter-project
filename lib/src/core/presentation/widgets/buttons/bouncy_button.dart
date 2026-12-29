@@ -23,7 +23,7 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
         AnimationController(
           vsync: this,
           duration: const Duration(milliseconds: 100),
-          upperBound: widget.upperBound ?? 0.1,
+          upperBound: widget.upperBound ?? 0.05,
         )..addListener(() {
           if (!mounted || _isDisposed) return;
           setState(() {

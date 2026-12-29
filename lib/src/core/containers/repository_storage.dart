@@ -106,6 +106,8 @@ class RepositoryStorage implements IRepositoryStorage {
   @override
   Future<void> close() async {
     await _authRepository?.dispose();
+    await _cartRepository?.dispose();
+    await _favoriteRepository?.dispose();
     _authRepository = null;
     _authRemoteDataSource = null;
     _authDao = null;
@@ -177,8 +179,10 @@ class RepositoryStorage implements IRepositoryStorage {
       _homeRemoteDataSource ??= HomeRemoteDSImpl(restClient: restClient);
 
   @override
-  IProductRepository get productRepository =>
-      _productRepository ??= ProductRepositoryImpl(remoteDS: productRemoteDataSource);
+  IProductRepository get productRepository => _productRepository ??= ProductRepositoryImpl(
+    remoteDS: productRemoteDataSource,
+    authRepository: authRepository,
+  );
 
   @override
   IProductRemoteDS get productRemoteDataSource =>

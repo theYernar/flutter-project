@@ -188,6 +188,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ordersActionCancel => 'Отменить';
 
   @override
+  String ordersCancelDialogTitle(String number) {
+    return 'Отменить заказ № $number?';
+  }
+
+  @override
+  String get ordersCancelDialogTitlePlain => 'Отменить заказ?';
+
+  @override
+  String get ordersCancelDialogSubtitle =>
+      'Это действие нельзя отменить. Если передумаете, заказ нужно будет оформить заново.';
+
+  @override
+  String get ordersCancelDialogConfirm => 'Отменить заказ';
+
+  @override
+  String get ordersCancelDialogKeep => 'Оставить';
+
+  @override
   String get ordersActionContact => 'Связаться';
 
   @override
@@ -1135,30 +1153,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authLegalPlaceholderBody => 'Полный текст документа доступен на сайте elemento78.kz.';
 
   @override
-  String get authTabSignIn => 'Вход';
-
-  @override
-  String get authTabRegister => 'Регистрация';
-
-  @override
-  String get authPasswordLabel => 'Пароль';
-
-  @override
-  String get authPasswordErrorEmpty => 'Введите пароль';
-
-  @override
-  String get authPasswordErrorShort => 'Пароль должен быть не короче 8 символов';
-
-  @override
-  String get authPasswordLoginSubtitle => 'Введите номер телефона и пароль для входа.';
-
-  @override
-  String get authPasswordRegisterSubtitle => 'Создайте аккаунт с номером телефона и паролем.';
-
-  @override
-  String get authSignInButton => 'Войти';
-
-  @override
   String get clubTierTermsPending => 'Условия уточняются';
 
   @override
@@ -1169,4 +1163,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String cartItemMaxQuantityExceeded(int count) {
     return 'Доступно максимум $count шт.';
   }
+
+  @override
+  String get contactCopied => 'Скопировано';
+
+  @override
+  String get contactPhoneLabel => 'Телефон';
+
+  @override
+  String get contactBoutiqueAddress => 'Адрес бутика';
+
+  @override
+  String get contactWhatsapp => 'WhatsApp';
+
+  @override
+  String get contactTelegram => 'Telegram';
 }

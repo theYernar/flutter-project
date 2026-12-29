@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sartoria/src/core/theme/resources.dart';
 import 'package:sartoria/src/core/utils/extensions/context_extension.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/auth_field_error.dart';
+import 'package:sartoria/src/feature/auth/ui/widgets/kz_phone_input_formatter.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/checkout_header.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/checkout_labeled_input.dart';
 import 'package:sartoria/src/feature/cart/ui/widgets/checkout_sticky_action_bar.dart';
@@ -33,6 +35,7 @@ class _RecipientPageState extends State<RecipientPage> {
   late final TextEditingController _lastNameController;
   late final TextEditingController _phoneController;
   late bool _isSelf;
+  bool _hasEditedPhone = false;
 
   @override
   void initState() {
@@ -40,9 +43,7 @@ class _RecipientPageState extends State<RecipientPage> {
     _isSelf = widget.initialIsSelf;
     _firstNameController = TextEditingController(text: widget.initialFirstName);
     _lastNameController = TextEditingController(text: widget.initialLastName);
-    _phoneController = TextEditingController(
-      text: widget.initialPhone.isNotEmpty ? widget.initialPhone : '+7 ',
-    );
+    _phoneController = TextEditingController(text: _formatLocalKzPhone(widget.initialPhone));
   }
 
   @override
@@ -53,11 +54,25 @@ class _RecipientPageState extends State<RecipientPage> {
     super.dispose();
   }
 
-  bool get _canSave {
-    final hasName = _firstNameController.text.trim().isNotEmpty;
-    final digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
-    return hasName && digits.length >= 4;
+  String _formatLocalKzPhone(String raw) {
+    var digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > KzPhoneInputFormatter.maxDigits &&
+        (digits.startsWith('7') || digits.startsWith('8'))) {
+      digits = digits.substring(1);
+    }
+    if (digits.length > KzPhoneInputFormatter.maxDigits) {
+      digits = digits.substring(0, KzPhoneInputFormatter.maxDigits);
+    }
+    return KzPhoneInputFormatter.formatDigits(digits);
   }
+
+  String get _localPhoneDigits => _phoneController.text.replaceAll(RegExp(r'\D'), '');
+
+  bool get _isPhoneValid => _localPhoneDigits.length == KzPhoneInputFormatter.maxDigits;
+
+  bool get _showPhoneError => _hasEditedPhone && _localPhoneDigits.isNotEmpty && !_isPhoneValid;
+
+  bool get _canSave => _firstNameController.text.trim().isNotEmpty && _isPhoneValid;
 
   void _toggleSelf() {
     HapticFeedback.selectionClick();
@@ -70,18 +85,24 @@ class _RecipientPageState extends State<RecipientPage> {
         if (_lastNameController.text.trim().isEmpty) {
           _lastNameController.text = '${widget.defaultUser['last_name'] ?? ''}';
         }
-        if (_phoneController.text.trim() == '+7' || _phoneController.text.trim().isEmpty) {
-          _phoneController.text = '${widget.defaultUser['phone'] ?? '+7 '}';
+        if (_localPhoneDigits.isEmpty) {
+          _phoneController.text = _formatLocalKzPhone('${widget.defaultUser['phone'] ?? ''}');
         }
       }
     });
   }
 
   void _onSave() {
+    if (!_canSave) {
+      HapticFeedback.lightImpact();
+      setState(() => _hasEditedPhone = true);
+      return;
+    }
+
     context.router.maybePop<Map<String, dynamic>>({
       'first_name': _firstNameController.text.trim(),
       'last_name': _lastNameController.text.trim(),
-      'phone': _phoneController.text.trim(),
+      'phone': '+7 ${KzPhoneInputFormatter.formatDigits(_localPhoneDigits)}',
       'is_self': _isSelf,
     });
   }
@@ -129,11 +150,18 @@ class _RecipientPageState extends State<RecipientPage> {
                       CheckoutLabeledInput(
                         label: l10n.recipientPhone,
                         controller: _phoneController,
-                        hintText: l10n.checkoutRecipientPhoneHint,
+                        leadingPrefix: '+7 ',
+                        hintText: '··· ··· ·· ··',
+                        hasError: _showPhoneError,
                         keyboardType: TextInputType.phone,
                         textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(() {}),
+                        inputFormatters: const [KzPhoneInputFormatter()],
+                        onChanged: (_) => setState(() => _hasEditedPhone = true),
                       ),
+                      if (_showPhoneError) ...[
+                        const Gap(8),
+                        AuthFieldError(message: l10n.authPhoneErrorIncomplete),
+                      ],
                       const Gap(18),
                       GestureDetector(
                         onTap: _toggleSelf,

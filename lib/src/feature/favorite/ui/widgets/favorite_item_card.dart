@@ -15,12 +15,14 @@ class FavoriteItemCard extends StatelessWidget {
     required this.onTap,
     required this.onHeartTap,
     required this.onAddToCartTap,
+    this.isFavorite = true,
     super.key,
   });
 
   final Map<String, dynamic> item;
   final bool isSelectionMode;
   final bool isSelected;
+  final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onHeartTap;
   final VoidCallback onAddToCartTap;
@@ -76,6 +78,12 @@ class FavoriteItemCard extends StatelessWidget {
                               child: isSelected
                                   ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
                                   : null,
+                            )
+                          : isFavorite
+                          ? const Icon(
+                              Icons.favorite_rounded,
+                              color: AppColors.saleAccent,
+                              size: 20,
                             )
                           : Assets.icons.favorite.svg(
                               width: 20,

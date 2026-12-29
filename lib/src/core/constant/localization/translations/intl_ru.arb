@@ -56,6 +56,18 @@
   "ordersSummaryTotal": "Итого",
   "ordersElectronicReceipt": "Электронный чек",
   "ordersActionCancel": "Отменить",
+  "ordersCancelDialogTitle": "Отменить заказ № {number}?",
+  "@ordersCancelDialogTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersCancelDialogTitlePlain": "Отменить заказ?",
+  "ordersCancelDialogSubtitle": "Это действие нельзя отменить. Если передумаете, заказ нужно будет оформить заново.",
+  "ordersCancelDialogConfirm": "Отменить заказ",
+  "ordersCancelDialogKeep": "Оставить",
   "ordersActionContact": "Связаться",
   "ordersActionReturn": "Вернуть",
   "ordersActionRate": "Оценить",
@@ -344,14 +356,6 @@
   "authTermsTitle": "Пользовательское соглашение",
   "authPrivacyTitle": "Политика конфиденциальности",
   "authLegalPlaceholderBody": "Полный текст документа доступен на сайте elemento78.kz.",
-  "authTabSignIn": "Вход",
-  "authTabRegister": "Регистрация",
-  "authPasswordLabel": "Пароль",
-  "authPasswordErrorEmpty": "Введите пароль",
-  "authPasswordErrorShort": "Пароль должен быть не короче 8 символов",
-  "authPasswordLoginSubtitle": "Введите номер телефона и пароль для входа.",
-  "authPasswordRegisterSubtitle": "Создайте аккаунт с номером телефона и паролем.",
-  "authSignInButton": "Войти",
   "clubTierTermsPending": "Условия уточняются",
   "cartItemUnavailable": "Товара нет в таком количестве — уменьшите количество или уберите вещь",
   "cartItemMaxQuantityExceeded": "Доступно максимум {count} шт.",
@@ -361,5 +365,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "contactCopied": "Скопировано",
+  "contactPhoneLabel": "Телефон",
+  "contactBoutiqueAddress": "Адрес бутика",
+  "contactWhatsapp": "WhatsApp",
+  "contactTelegram": "Telegram"
 }

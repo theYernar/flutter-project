@@ -26,28 +26,28 @@ import 'package:sartoria/src/feature/home/data/home_repository.dart';
 import 'package:sartoria/src/feature/product/data/product_remote_ds.dart';
 import 'package:sartoria/src/feature/product/data/product_repository.dart';
 import 'package:sartoria/src/feature/profile/bloc/profile_orders_cubit.dart';
-import 'package:sartoria/src/feature/profile/data/profile_mock_data.dart';
 import 'package:sartoria/src/feature/profile/data/profile_remote_ds.dart';
 import 'package:sartoria/src/feature/profile/data/profile_repository.dart';
 import 'package:sartoria/src/feature/profile/model/account_return_dto.dart';
 import 'package:sartoria/src/feature/selection/data/selection_remote_ds.dart';
 import 'package:sartoria/src/feature/selection/data/selection_repository.dart';
 
+import 'profile_test_fixtures.dart';
+
 final class FakeAuthRepository implements IAuthRepository {
   FakeAuthRepository({
     this.authenticated = true,
-    this.smsAuthEnabled = true,
     this.userName = 'Айгерим',
     this.invalidOtpCode = '4821',
   });
 
   bool authenticated;
-  bool smsAuthEnabled;
   String? userName;
   final String invalidOtpCode;
   final StreamController<void> _controller = StreamController<void>.broadcast();
   UserDTO? _customer;
   int syncGuestListsCalls = 0;
+  int syncPushTokenCalls = 0;
   List<Map<String, dynamic>> lastSyncedCart = const [];
   List<String> lastSyncedFavorites = const [];
   List<String> lastSyncedLooks = const [];
@@ -66,10 +66,7 @@ final class FakeAuthRepository implements IAuthRepository {
 
   @override
   AppSettingsDTO? get cachedSettings =>
-      AppSettingsDTO(signIn: AppSignInSettingsDTO(sms: smsAuthEnabled, password: true));
-
-  @override
-  bool get isSmsAuthEnabled => smsAuthEnabled;
+      const AppSettingsDTO(signIn: AppSignInSettingsDTO(sms: true, password: false));
 
   @override
   Stream<void> get sessionExpired => _controller.stream;
@@ -121,37 +118,6 @@ final class FakeAuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<AuthResponseDTO> loginWithPassword({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-  }) async {
-    authenticated = true;
-    return AuthResponseDTO(
-      token: 'test-token',
-      customer: UserDTO(id: 1, name: userName, phone: phone, email: email),
-    );
-  }
-
-  @override
-  Future<AuthResponseDTO> registerWithPassword({
-    required String channel,
-    String? phone,
-    String? email,
-    required String password,
-    String? name,
-    String? gender,
-  }) async {
-    authenticated = true;
-    userName = name ?? userName;
-    return AuthResponseDTO(
-      token: 'test-token',
-      customer: UserDTO(id: 1, name: userName, phone: phone, email: email),
-    );
-  }
-
-  @override
   Future<void> syncGuestLists({
     required List<Map<String, dynamic>> cart,
     required List<String> favorites,
@@ -162,6 +128,14 @@ final class FakeAuthRepository implements IAuthRepository {
     lastSyncedFavorites = favorites;
     lastSyncedLooks = looks;
   }
+
+  @override
+  Future<void> syncPushToken({String? token}) async {
+    syncPushTokenCalls += 1;
+  }
+
+  @override
+  Future<void> deletePushToken() async {}
 
   @override
   Future<void> updateSessionToken(String token, {UserDTO? customer}) async {
@@ -220,13 +194,6 @@ final class FakeProfileRepository implements IProfileRepository {
       gender: gender,
     );
   }
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String password,
-    required String passwordConfirmation,
-  }) async {}
 
   @override
   Future<PhoneCodeResponseDTO> sendNewPhoneCode({required String phone}) async {

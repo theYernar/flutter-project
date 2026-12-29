@@ -14,8 +14,6 @@ class AuthLabeledField extends StatefulWidget {
     this.textInputAction,
     this.inputFormatters,
     this.autofocus = false,
-    this.obscureText = false,
-    this.isPassword = false,
     this.onChanged,
     this.onSubmitted,
     super.key,
@@ -31,8 +29,6 @@ class AuthLabeledField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
-  final bool obscureText;
-  final bool isPassword;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onSubmitted;
 
@@ -43,12 +39,10 @@ class AuthLabeledField extends StatefulWidget {
 class _AuthLabeledFieldState extends State<AuthLabeledField> {
   final FocusNode _focusNode = FocusNode();
   bool _isFocused = false;
-  late bool _obscureText;
 
   @override
   void initState() {
     super.initState();
-    _obscureText = widget.isPassword || widget.obscureText;
     _focusNode.addListener(_onFocusChange);
   }
 
@@ -122,7 +116,6 @@ class _AuthLabeledFieldState extends State<AuthLabeledField> {
                     controller: widget.controller,
                     focusNode: _focusNode,
                     autofocus: widget.autofocus,
-                    obscureText: _obscureText,
                     keyboardType: widget.keyboardType,
                     textCapitalization: widget.textCapitalization,
                     textInputAction: widget.textInputAction,
@@ -146,19 +139,6 @@ class _AuthLabeledFieldState extends State<AuthLabeledField> {
                     ),
                   ),
                 ),
-                if (widget.isPassword)
-                  GestureDetector(
-                    onTap: () => setState(() => _obscureText = !_obscureText),
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 10),
-                      child: Icon(
-                        _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        size: 20,
-                        color: AppColors.homeTextSecondary,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ],
